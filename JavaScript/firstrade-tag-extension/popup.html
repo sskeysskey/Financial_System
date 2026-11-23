@@ -216,7 +216,13 @@
     <input type="checkbox" id="ordVerbose" style="width:auto;">
     <label for="ordVerbose" class="small">保存完整字段（含 raw，体积大 ~10 倍，仅排错时勾）</label>
   </div>
-  <button id="scanOrdersBtn" class="primary">⬇️ 手动抓取订单记录（自动滚屏）</button>
+  <button id="scanOrdersBtn" class="primary">⬇️ 手动抓取订单记录（为空时自动改抓账户记录）</button>
+  <div class="row">
+    <label for="histDays" class="small">改抓账户记录：今天往前</label>
+    <input type="number" id="histDays" min="0" max="30" value="3" style="width:44px;">
+    <span class="small">天（有去重，重复抓不会重复写）</span>
+  </div>
+  <button id="scanHistoryBtn">⬇️ 只抓账户记录（/app/history，补漏用）</button>
   <button id="compactOrdersBtn">🗜 压缩本机订单 JSON（历史数据瘦身）</button>
   <div class="half">
     <button id="dumpOrdersBtn">🔍 本页订单</button>

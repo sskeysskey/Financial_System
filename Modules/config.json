@@ -951,8 +951,8 @@
             "control"
         ],
         "actionType": "runOsascript",
-        "target": "/Users/yanzhang/Coding/ScriptEditor/Trans_SRT_Sonnet.scpt",
-        "message": "正在执行 Trans_SRT_Sonnet.scpt..."
+        "target": "/Users/yanzhang/Coding/ScriptEditor/News_Batch_Auto_Shift.scpt",
+        "message": "正在执行 News_Batch_Auto_Shift.scpt..."
     },
     {
         "key": "minus",

@@ -1,144 +1,10 @@
 {
  "_meta": {
-  "updated_at": 1795060333.763474,
-  "updated_at_str": "2026-11-19 11:52:13",
-  "count": 47
+  "updated_at": 1795183012.7559512,
+  "updated_at_str": "2026-11-20 21:56:52",
+  "count": 32
  },
  "quotes": {
-  "ACM": {
-   "symbol": "ACM",
-   "updated_at": 1794898900.794996,
-   "change_pct": "+5.45%",
-   "change_pct_num": 5.448276,
-   "last": "76.45",
-   "source": "group",
-   "group": "Earning"
-  },
-  "AS": {
-   "symbol": "AS",
-   "updated_at": 1794898900.794996,
-   "change_pct": "+1.07%",
-   "change_pct_num": 1.065292,
-   "last": "29.41",
-   "source": "group",
-   "group": "Earning"
-  },
-  "DIS": {
-   "symbol": "DIS",
-   "updated_at": 1794898900.794996,
-   "change_pct": "-0.67%",
-   "change_pct_num": -0.673968,
-   "last": "117.90",
-   "source": "group",
-   "group": "Earning"
-  },
-  "ESLT": {
-   "symbol": "ESLT",
-   "updated_at": 1794898900.794996,
-   "change_pct": "+0.96%",
-   "change_pct_num": 0.963657,
-   "last": "687.30",
-   "source": "group",
-   "group": "Earning"
-  },
-  "HD": {
-   "symbol": "HD",
-   "updated_at": 1794898900.794996,
-   "change_pct": "-0.61%",
-   "change_pct_num": -0.612932,
-   "last": "345.38",
-   "source": "group",
-   "group": "Earning"
-  },
-  "JD": {
-   "symbol": "JD",
-   "updated_at": 1794898900.794996,
-   "change_pct": "-2.58%",
-   "change_pct_num": -2.578068,
-   "last": "26.83",
-   "source": "group",
-   "group": "Earning"
-  },
-  "KLAR": {
-   "symbol": "KLAR",
-   "updated_at": 1794898900.794996,
-   "change_pct": "+0.51%",
-   "change_pct_num": 0.513573,
-   "last": "13.70",
-   "source": "group",
-   "group": "Earning"
-  },
-  "MDT": {
-   "symbol": "MDT",
-   "updated_at": 1794898900.794996,
-   "change_pct": "+0.60%",
-   "change_pct_num": 0.602644,
-   "last": "103.50",
-   "source": "group",
-   "group": "Earning"
-  },
-  "MNSO": {
-   "symbol": "MNSO",
-   "updated_at": 1794898900.794996,
-   "change_pct": "-0.18%",
-   "change_pct_num": -0.177936,
-   "last": "11.22",
-   "source": "group",
-   "group": "Earning"
-  },
-  "POWL": {
-   "symbol": "POWL",
-   "updated_at": 1794898900.794996,
-   "change_pct": "+1.65%",
-   "change_pct_num": 1.653439,
-   "last": "153.70",
-   "source": "group",
-   "group": "Earning"
-  },
-  "SR": {
-   "symbol": "SR",
-   "updated_at": 1794898900.794996,
-   "change_pct": "0.00%",
-   "change_pct_num": 0,
-   "last": "88.88",
-   "source": "group",
-   "group": "Earning"
-  },
-  "TME": {
-   "symbol": "TME",
-   "updated_at": 1794898900.794996,
-   "change_pct": "+1.24%",
-   "change_pct_num": 1.238739,
-   "last": "8.99",
-   "source": "group",
-   "group": "Earning"
-  },
-  "VIK": {
-   "symbol": "VIK",
-   "updated_at": 1794898900.794996,
-   "change_pct": "-0.31%",
-   "change_pct_num": -0.310146,
-   "last": "90.00",
-   "source": "group",
-   "group": "Earning"
-  },
-  "XP": {
-   "symbol": "XP",
-   "updated_at": 1794898900.794996,
-   "change_pct": "-0.20%",
-   "change_pct_num": -0.202293,
-   "last": "14.80",
-   "source": "group",
-   "group": "Earning"
-  },
-  "STE": {
-   "symbol": "STE",
-   "updated_at": 1794982336.126281,
-   "change_pct": "0.00%",
-   "change_pct_num": 0,
-   "last": "257.41",
-   "source": "positions"
-  },
   "BLSH": {
    "symbol": "BLSH",
    "updated_at": 1795011938.143214,
@@ -283,15 +149,6 @@
    "source": "group",
    "group": "Earning"
   },
-  "FUTU": {
-   "symbol": "FUTU",
-   "updated_at": 1795060333.763474,
-   "change_pct": "-4.12%",
-   "change_pct_num": -4.120152,
-   "last": "83.31",
-   "source": "group",
-   "group": "Earning"
-  },
   "KLIC": {
    "symbol": "KLIC",
    "updated_at": 1795060333.763474,
@@ -426,6 +283,14 @@
    "last": "8.37",
    "source": "group",
    "group": "Earning"
+  },
+  "FUTU": {
+   "symbol": "FUTU",
+   "updated_at": 1795183012.7559512,
+   "change_pct": "-3.22%",
+   "change_pct_num": -3.222108,
+   "last": "84.40",
+   "source": "positions"
   }
  }
 }

@@ -14,14 +14,16 @@ const FT_ORIGIN = 'https://' + FT_HOST;
 const PAGE_URL = {
   positions: FT_ORIGIN + '/app/positions',
   orders: FT_ORIGIN + '/app/order-status',
-  watchlist: FT_ORIGIN + '/app/watchlist'
+  watchlist: FT_ORIGIN + '/app/watchlist',
+  history: FT_ORIGIN + '/app/history'
 };
 const PAGE_RE = {
   positions: /\/positions?(\/|$)/i,
   orders: /\/order-status/i,
-  watchlist: /\/watchlist/i
+  watchlist: /\/watchlist/i,
+  history: /\/history(\/|$)/i
 };
-const PAGE_LABEL = { positions: '持仓页', orders: '订单页', watchlist: '自选股页' };
+const PAGE_LABEL = { positions: '持仓页', orders: '订单页', watchlist: '自选股页', history: '账户记录页' };
 const READY_TIMEOUT = 60000;
 const WL_JOB_TIMEOUT = 90 * 60 * 1000;
 const DEFAULT_GROUP = 'Earning';
@@ -313,18 +315,44 @@ const fmtOrd = (r) => {
 };
 const PHASE_TXT = { idle: '收尾', group: '切换/删建分组', diff: '比对差集', clear: '删除中', add: '添加中', verify: '复核中' };
 
+const HISTORY_DAYS = 2;          // 订单页为空时，改抓账户记录「今天往前 N 天」（popup 里可改）
+const HISTORY_ALWAYS = false;    // true = 订单页抓成功后也再补抓一次账户记录（有去重，安全）
+
+const fmtHist = (r) => {
+  const d = (r.server && r.server.data) || {};
+  if (!r.count) return `账户记录近 ${r.days} 天无买卖记录（读到 ${r.rawRows ?? 0} 行）`;
+  return `近 ${r.days} 天买卖 ${r.count} 笔` + (r.server && r.server.ok
+    ? `，新增 ${d.added ?? '?'} / 已存在跳过 ${d.skipped ?? '?'} / 累计 ${d.total ?? '?'}` : '，写入本机失败');
+};
+
+/* ② 订单步骤：订单页抓到 0 笔 → 自动改走 /app/history */
+const ordersStep = (o) => ({
+  page: 'orders', label: '② 抓取订单记录', msg: { action: 'FT_SCAN_ORDERS' }, fmt: fmtOrd,
+  emptyCheck: r => !(r.count > 0),
+  fallbackAlways: HISTORY_ALWAYS,
+  fallback: {
+    page: 'history', label: '改抓账户记录(history)',
+    msg: { action: 'FT_SCAN_HISTORY', days: o.historyDays ?? HISTORY_DAYS },
+    fmt: fmtHist
+  }
+});
+
 const fmtQuotes = (r) => r.empty
   ? (r.message || `分组「${r.group || '?'}」为空，已清空本机 JSON`)
   : `${r.count ?? '?'} 只（分组「${r.group || '?'}」）` + (r.server && r.server.ok ? '，已覆盖写入' : '，写入失败');
 
 const COMBOS = {
+  orders_smart: {
+    label: '抓取订单记录（订单页为空时自动改抓账户记录）',
+    steps: (o) => [ordersStep(o)]
+  },
   combo_all: {
-    label: '一键全流程（持仓 → 订单 → 同步 Earning → 变更% → 清空非保留分组 → 分组归属）',
+    label: '一键全流程（持仓 → 订单[空则账户记录] → 同步 Earning → 变更% → 清空非保留分组 → 分组归属）',
     steps: (o) => {
       const tg = o.targetGroup || DEFAULT_GROUP;
       return [
         { page: 'positions', label: '① 抓取全部持仓', msg: { action: 'FT_SYNC_ALL' }, fmt: fmtPos },
-        { page: 'orders', label: '② 抓取订单记录', msg: { action: 'FT_SCAN_ORDERS' }, fmt: fmtOrd },
+        ordersStep(o),
         {
           page: 'watchlist', label: `③ 一键同步「${tg}」系列分组`, waitJob: true,
           msg: { action: 'FT_WL_START', clearFirst: false, strictSync: o.strictSync !== false, targetGroup: tg, skipQuotes: true }
@@ -334,7 +362,6 @@ const COMBOS = {
           check: r => !(r.empty && r.srcOk && r.srcCount > 0)
         },
         {
-          // ★ 新增：清空除 Earning 系列 / Wrong 外的所有分组（只清空，不删分组）
           page: 'watchlist', label: '⑤ 清空除 Earning 系列 / Wrong 外的分组', waitJob: true,
           msg: { action: 'FT_WL_CLEAR_GROUPS', keep: Array.isArray(o.keepExtra) ? o.keepExtra : [] },
           fmt: r => r.message || '无需清空'
@@ -412,6 +439,56 @@ async function reloadTabById(tabId) {
   await sleep(2000);
 }
 
+/* 单个步骤（含重试）。订单页为空（emptyCheck 命中）时不重试，直接返回交给 fallback */
+async function runStep(s, i, kind, waitTick, progress, isFirst) {
+  let ok = false, text = '', empty = false, originTabId = null;
+
+  for (let attempt = 1; attempt <= STEP_ATTEMPTS && !ok; attempt++) {
+    if (attempt > 1) {
+      await progress(i, `第 ${attempt} 次尝试`);
+      await sleep(STEP_RETRY_GAP);
+    }
+
+    /* ① 已有续跑中的任务：直接接管等待 */
+    if (s.waitJob && await wlResumeActive()) {
+      const tab = await findPageTab('watchlist');
+      if (!tab) { ok = false; text = '自选股页已关闭，无法接管续跑任务'; continue; }
+      const w = await waitWlJob(tab.id, waitTick(i));
+      ok = w.ok; text = w.msg;
+      continue;
+    }
+
+    /* ② 正常执行 */
+    const r = await execOnPage({ page: s.page, msg: s.msg, kind, readyTimeout: READY_TIMEOUT });
+    if (isFirst && attempt === 1) originTabId = r.originTabId || null;
+    const tabId = r.tabId || null;
+
+    /* ★ 页面能正常打开、但没有任何有效记录 → 不重试，交给 fallback */
+    if (r.ok && s.emptyCheck && s.emptyCheck(r.resp || {})) {
+      ok = false; empty = true; text = '页面内容为空（没有抓到有效记录）';
+      break;
+    }
+
+    ok = !!r.ok;
+    if (ok && r.resp && r.resp.server && r.resp.server.ok === false) ok = false;
+    if (ok && s.check && !s.check(r.resp || {})) ok = false;
+    text = r.ok ? (s.fmt ? s.fmt(r.resp || {}) : 'OK') : (r.error || '失败');
+
+    if (r.ok && s.waitJob && !(r.resp && r.resp.started === false)) {
+      const w = await waitWlJob(tabId, waitTick(i));
+      ok = w.ok; text = w.msg;
+    }
+
+    /* ③ 只有「页面没响应」才刷新；业务失败不刷新 */
+    if (!ok && attempt < STEP_ATTEMPTS) {
+      const pageDown = !r.resp || !!r.resp.noReceiver;
+      text += `｜第 ${attempt} 次未通过，准备重试`;
+      if (s.page === 'watchlist' && pageDown && tabId) await reloadTabById(tabId);
+    }
+  }
+  return { ok, text, empty, originTabId };
+}
+
 async function runCombo(msg) {
   const kind = msg.combo;
   const C = COMBOS[kind];
@@ -431,44 +508,17 @@ async function runCombo(msg) {
   try {
     for (let i = 0; i < steps.length; i++) {
       const s = steps[i];
-      let ok = false, text = '';
+      const main = await runStep(s, i, kind, waitTick, progress, i === 0);
+      if (i === 0) origin = main.originTabId;
+      let ok = main.ok, text = main.text;
 
-      for (let attempt = 1; attempt <= STEP_ATTEMPTS && !ok; attempt++) {
-        if (attempt > 1) {
-          await progress(i, `第 ${attempt} 次尝试`);
-          await sleep(STEP_RETRY_GAP);
-        }
-
-        /* ① 已有续跑中的任务（刷新检查点）：不重发 FT_WL_START，直接接管等待 */
-        if (s.waitJob && await wlResumeActive()) {
-          const tab = await findPageTab('watchlist');
-          if (!tab) { ok = false; text = '自选股页已关闭，无法接管续跑任务'; continue; }
-          const w = await waitWlJob(tab.id, waitTick(i));
-          ok = w.ok; text = w.msg;
-          continue;
-        }
-
-        /* ② 正常执行 */
-        const r = await execOnPage({ page: s.page, msg: s.msg, kind, readyTimeout: READY_TIMEOUT });
-        if (i === 0 && attempt === 1) origin = r.originTabId || null;
-        const tabId = r.tabId || null;
-
-        ok = !!r.ok;
-        if (ok && r.resp && r.resp.server && r.resp.server.ok === false) ok = false;
-        if (ok && s.check && !s.check(r.resp || {})) ok = false;
-        text = r.ok ? (s.fmt ? s.fmt(r.resp || {}) : 'OK') : (r.error || '失败');
-
-        if (r.ok && s.waitJob && !(r.resp && r.resp.started === false)) {
-          const w = await waitWlJob(tabId, waitTick(i));
-          ok = w.ok; text = w.msg;
-        }
-
-        /* ③ 只有「页面没响应」才刷新；业务失败不刷新 */
-        if (!ok && attempt < STEP_ATTEMPTS) {
-          const pageDown = !r.resp || !!r.resp.noReceiver;
-          text += `｜第 ${attempt} 次未通过，准备重试`;
-          if (s.page === 'watchlist' && pageDown && tabId) await reloadTabById(tabId);
-        }
+      /* ★ 主页面没成功（订单页为空 / 失败）→ 走备用页面 */
+      if (s.fallback && (!main.ok || s.fallbackAlways)) {
+        const f = s.fallback;
+        await progress(i, (main.ok ? '补充：' : '订单页无有效内容，改走：') + f.label);
+        const fb = await runStep(f, i, kind, waitTick, progress, false);
+        ok = main.ok || fb.ok;
+        text = `${main.text}｜${f.label}：${fb.text}`;
       }
       out.push({ label: s.label, ok, msg: text });
     }
@@ -491,6 +541,9 @@ async function syncOrders(orders, verbose = false) {
   return postJson('/sync_orders', { orders, verbose: !!verbose });
 }
 const compactOrders = (verbose = false) => postJson('/compact_orders', { verbose: !!verbose });
+const syncHistory = (records) => (!records || !records.length)
+  ? Promise.resolve({ status: 'skip', reason: 'empty' })
+  : postJson('/sync_history_orders', { records });
 async function syncWatchlist(quotes, overwrite = true, group = '', groups = null) {
   if (!quotes || (!Object.keys(quotes).length && !overwrite)) return { status: 'skip', reason: 'empty' };
   return postJson('/sync_watchlist', { quotes: quotes || {}, overwrite: !!overwrite, group: group || '', groups: groups || null });
@@ -594,6 +647,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     case 'FT_SERVER_MEMBERSHIP': return done(fetchMembership());
     case 'FT_TRADE_LOG': return done(postTradeLog(msg.payload));
     case 'FT_WL_ENQUEUE': return done(enqueueSymbolTask(msg.task, msg.symbol, msg.group));
+    case 'FT_SYNC_HISTORY': return done(syncHistory(msg.payload));
 
     case 'FT_POS_QUOTE': return direct(withAwake('posq', () => posQuote(msg.symbol)));
     case 'FT_RUN_ON_PAGE': return direct(withAwake('run', () => runOnPage(msg)));

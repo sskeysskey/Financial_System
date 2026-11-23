@@ -12,7 +12,7 @@ LOG_DIR="$HOME/Library/Logs/mw_daily"
 LOCK_DIR="/tmp/mw_daily.lock"           # 与 run_mw_yf_pipeline.sh 共用
 KEYCHAIN_SERVICE="mw_mac_login"
 ME="$(id -un)"
-NET_URLS=("https://www.marketwatch.com" "https://tradingeconomics.com")
+NET_URLS=("https://www.marketwatch.com" "https://tradingeconomics.com" "https://finance.yahoo.com")
 NET_MAX_TRIES=10                        # 每 30 秒一次，最多约 5 分钟（刚唤醒时 Wi-Fi 重连较慢）
 
 mkdir -p "$LOG_DIR"

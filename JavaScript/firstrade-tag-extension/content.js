@@ -27,7 +27,8 @@
   const PAGE_RULES = [
     { key: 'positions', re: /\/positions?(\/|$|\?|#)/i },
     { key: 'orders', re: /\/order-status/i },
-    { key: 'watchlist', re: /\/watchlist/i }
+    { key: 'watchlist', re: /\/watchlist/i },
+    { key: 'history', re: /\/history(\/|$|\?|#)/i }
   ];
 
   function detectPage() {
@@ -48,6 +49,7 @@
 
   function gridLooksLike(kind) {
     const s = colIdSet();
+    if (kind === 'history') return s.has('reportDate') && s.has('transStr');
     if (!s.has('symbol')) return false;
     if (kind === 'positions') {
       if (s.has('transaction') || s.has('statusCategory') || s.has('durationType')) return false;
@@ -62,6 +64,7 @@
 
   const canScrapePositions = () => PAGE === 'positions' && gridLooksLike('positions');
   const canScrapeOrders = () => PAGE === 'orders' && gridLooksLike('orders');
+  const canScrapeHistory = () => PAGE === 'history' && gridLooksLike('history');
 
   /* 自选股自动化进行中 → 暂停一切 DOM 注入，减少干扰 */
   const automationBusy = () => window.__FT_AUTOMATION__ === true;
@@ -561,6 +564,142 @@
     return resp;
   }
 
+  /* ==================== 5b. ★ 账户记录页 /app/history（订单页为空时的兜底） ====================
+   * 字段映射与 Firstrade_order.py 完全一致：
+   *   reportDate→date  transStr→side  symbol→symbol  quantity→quantity  amount→amount  tradePrice→price  st 固定 F
+   * ======================================================================== */
+  const HIST_DEFAULT_DAYS = 3;          // 默认抓「今天往前 3 天」
+  const HIST_MAX_PAGES = 10;
+  const HIST_AMOUNT_DECIMALS = 0;       // 与 Firstrade_order.py 的 AMOUNT_DECIMALS 保持一致
+  const HIST_PRICE_DECIMALS = 0;        // 与 Firstrade_order.py 的 PRICE_DECIMALS 保持一致（想保留小数改成 2）
+  const HIST_ST = 'F';
+  const HIST_SIDE = {
+    '买进': 'buy', '买入': 'buy', buy: 'buy', bought: 'buy',
+    '卖出': 'sell', sell: 'sell', sold: 'sell'
+  };
+
+  function histNum(txt) {
+    let s = String(txt == null ? '' : txt).replace(/−/g, '-').replace(/[,$\s]/g, '');
+    if (/^\(.*\)$/.test(s)) s = '-' + s.slice(1, -1);
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+    return Number(s);
+  }
+  const histRound = (n, dec) => { const f = Math.pow(10, dec); return Math.round(Math.abs(n) * f + 1e-9) / f; };
+
+  function isoDaysAgo(n) {
+    const d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - n);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  }
+
+  function histSymbol(cell) {
+    const clone = cell.cloneNode(true);
+    clone.querySelectorAll('.ft-custom-tag-container').forEach(n => n.remove());
+    const t = extractSymbol(clone);
+    if (/^[A-Z][A-Z0-9.\-]{0,9}$/.test(t)) return t;
+    const tagged = cell.querySelector('[data-ft-symbol]');
+    return tagged && tagged.dataset.ftSymbol ? tagged.dataset.ftSymbol.toUpperCase() : '';
+  }
+
+  /* 按 row-id 合并左固定列 / 滚动列 */
+  function collectHistoryRows(buf) {
+    document.querySelectorAll('.ag-row[row-id]').forEach((row) => {
+      if (row.closest('.ag-floating-top, .ag-floating-bottom')) return;
+      const id = row.getAttribute('row-id');
+      if (!id) return;
+      const rec = buf[id] || (buf[id] = {
+        id, idx: parseInt(row.getAttribute('aria-rowindex') || '0', 10), cells: {}
+      });
+      row.querySelectorAll('[role="gridcell"][col-id]').forEach((cell) => {
+        const col = cell.getAttribute('col-id');
+        if (!col) return;
+        rec.cells[col] = col === 'symbol' ? histSymbol(cell) : cleanText(cell);
+      });
+    });
+  }
+
+  const histDomSig = () => Array.from(document.querySelectorAll('.ag-row[row-id]'))
+    .map(r => r.getAttribute('row-id') + ':' + (r.textContent || '')).join('|');
+
+  async function histNextPage() {
+    const btn = document.querySelector(
+      'button[aria-label*="下一页"], button[aria-label*="Next"], [data-ref="btNext"], .ag-paging-button[aria-label*="Next"]');
+    if (!btn) return false;
+    if (btn.disabled || btn.getAttribute('aria-disabled') === 'true' || btn.classList.contains('ag-disabled')) return false;
+    const before = histDomSig();
+    btn.click();
+    const t0 = Date.now();
+    while (Date.now() - t0 < 10000) {
+      await sleep(300);
+      if (histDomSig() !== before) { await sleep(500); return true; }
+    }
+    return false;
+  }
+
+  async function fullScanHistory(days) {
+    PAGE = detectPage();
+    if (!canScrapeHistory()) {
+      return { ok: false, error: `当前页面不是账户记录页或表格未加载（PAGE=${PAGE}），已拒绝抓取` };
+    }
+    const nn = parseInt(days, 10);
+    const d = Number.isFinite(nn) && nn >= 0 ? nn : HIST_DEFAULT_DAYS;
+    const cutoff = isoDaysAgo(d);
+
+    /* 1) 读取（滚动 + 翻页；表格按日期倒序，本页最旧日期早于 cutoff 就不再翻） */
+    const raw = [];
+    let pages = 0, allEnd = true;
+    while (pages < HIST_MAX_PAGES) {
+      const buf = Object.create(null);
+      const sw = await sweepGrid(() => collectHistoryRows(buf));
+      pages++;
+      if (!sw.end) allEnd = false;
+      const rows = Object.values(buf).sort((a, b) => a.idx - b.idx);
+      let oldest = null;
+      rows.forEach((r) => {
+        const dt = parseUpdatedDate(r.cells.reportDate);
+        if (dt && (!oldest || dt < oldest)) oldest = dt;
+        raw.push(r);
+      });
+      if (!rows.length || !oldest || oldest < cutoff) break;
+      if (!(await histNextPage())) break;
+    }
+
+    /* 2) 转换：只留买/卖，其它（股息、利息、转账…）跳过 */
+    const records = [], skippedTypes = {};
+    let badRows = 0;
+    raw.forEach((r) => {
+      const c = r.cells;
+      const date = parseUpdatedDate(c.reportDate);
+      if (!date || date < cutoff) return;
+      const tx = String(c.transStr || '').trim();
+      const side = HIST_SIDE[tx] || HIST_SIDE[tx.toLowerCase()];
+      if (!side) { const k = tx || '(空)'; skippedTypes[k] = (skippedTypes[k] || 0) + 1; return; }
+      const symbol = String(c.symbol || '').trim().toUpperCase();
+      const qty = histNum(c.quantity), amt = histNum(c.amount), px = histNum(c.tradePrice);
+      if (!symbol || qty === null || amt === null || px === null) { badRows++; return; }
+      records.push({
+        symbol, side, date,
+        quantity: Math.abs(qty),
+        amount: histRound(amt, HIST_AMOUNT_DECIMALS),
+        price: histRound(px, HIST_PRICE_DECIMALS),
+        st: HIST_ST
+      });
+    });
+
+    /* 3) 交给后台 → bridge_server 去重 + 分配 key */
+    let server = null;
+    if (records.length) server = await safeSendMessage({ action: 'FT_SYNC_HISTORY', payload: records });
+    const sd = (server && server.data) || {};
+    flashToast(records.length
+      ? `${server && server.ok ? '✅' : '❌'} 账户记录：买卖 ${records.length} 笔，新增 ${sd.added ?? '?'} / 已存在 ${sd.skipped ?? '?'}`
+      : `ℹ️ 账户记录近 ${d} 天没有买卖记录`, 3200);
+    return {
+      ok: true, days: d, cutoff, pages, rawRows: raw.length, count: records.length,
+      skippedTypes, badRows, sweepEnd: allEnd, server
+    };
+  }
+
   /* ==================== 6. 标签匹配与注入（纯展示，仅点击看图） ==================== */
   function getTagsForSymbol(symbol) {
     if (!symbol) return [];
@@ -829,7 +968,7 @@
         .filter(r => !r.closest('.ag-floating-top, .ag-floating-bottom')).length;
       const overlay = !!document.querySelector('.ag-overlay-no-rows-wrapper, .ag-overlay-no-rows-center');
       let looks = false, ready = false;
-      if (PAGE === 'positions' || PAGE === 'orders') {
+      if (PAGE === 'positions' || PAGE === 'orders' || PAGE === 'history') {
         looks = gridLooksLike(PAGE);
         ready = looks && (rows > 0 || overlay);
       } else if (PAGE === 'watchlist') {
@@ -906,6 +1045,12 @@
 
     if (msg.action === 'FT_SCAN_ORDERS') {
       fullScanOrders().then(r => sendResponse({ ok: true, count: Object.keys(orderCache).length, server: r }))
+        .catch(e => sendResponse({ ok: false, error: String(e) }));
+      return true;
+    }
+
+    if (msg.action === 'FT_SCAN_HISTORY') {
+      fullScanHistory(msg.days).then(r => sendResponse(r))
         .catch(e => sendResponse({ ok: false, error: String(e) }));
       return true;
     }

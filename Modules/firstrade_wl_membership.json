@@ -2,31 +2,88 @@
  "groups": {
   "买": {
    "complete": true,
-   "scanned_at": 1795100018.9835851,
-   "symbols": [],
-   "count": 0,
-   "source": "clear_groups",
-   "updated_at": 1795100018.9835851
+   "scanned_at": 1795243189.624833,
+   "symbols": [
+    "ABNB",
+    "AMD",
+    "AMGN",
+    "ANET",
+    "APH",
+    "APP",
+    "ASX",
+    "BE",
+    "BLTE",
+    "BNS",
+    "BRKR",
+    "CAT",
+    "CEG",
+    "CLS",
+    "CNP",
+    "DCI",
+    "EQH",
+    "FAST",
+    "FCNCA",
+    "FFIV",
+    "FISV",
+    "FROG",
+    "FTDR",
+    "GD",
+    "GEV",
+    "GWW",
+    "HPE",
+    "KMI",
+    "LECO",
+    "LUNR",
+    "META",
+    "MOS",
+    "MRVL",
+    "MU",
+    "NSC",
+    "NTR",
+    "ON",
+    "OWL",
+    "PNW",
+    "RITM",
+    "RKLB",
+    "STX",
+    "URI",
+    "VRT",
+    "W",
+    "WPM",
+    "XYZ",
+    "YOU",
+    "ZETA"
+   ],
+   "count": 49,
+   "source": "passive",
+   "updated_at": 1795243189.624833
   },
   "买买": {
    "complete": true,
-   "scanned_at": 1795100022.23805,
-   "symbols": [],
-   "count": 0,
-   "source": "clear_groups",
-   "updated_at": 1795100022.23805
+   "scanned_at": 1795243438.466839,
+   "symbols": [
+    "DOCN",
+    "FN",
+    "IBM",
+    "MDLN",
+    "NCLH",
+    "NVO"
+   ],
+   "count": 6,
+   "source": "agent_add",
+   "updated_at": 1795243448.814601
   },
   "卖卖卖": {
    "complete": true,
-   "scanned_at": 1795100031.144254,
+   "scanned_at": 1795233906.106826,
    "symbols": [],
    "count": 0,
-   "source": "clear_groups",
-   "updated_at": 1795100031.144254
+   "source": "scan_all",
+   "updated_at": 1795233906.106826
   },
   "Wrong": {
    "complete": true,
-   "scanned_at": 1795064097.720632,
+   "scanned_at": 1795233893.403858,
    "symbols": [
     "BKH",
     "EMA",
@@ -37,301 +94,27 @@
     "XYL"
    ],
    "count": 7,
-   "source": "passive",
-   "updated_at": 1795064097.720632
+   "source": "scan_all",
+   "updated_at": 1795233893.403858
   },
   "Earning": {
    "complete": true,
-   "scanned_at": 1795054181.4837382,
+   "scanned_at": 1795233888.464951,
    "symbols": [
-    "BABA",
-    "BBWI",
-    "CPA",
-    "FUTU",
-    "KLIC",
-    "NJR",
-    "NTES",
-    "P",
-    "PANW",
-    "PDD",
-    "ROAD",
-    "SNEX",
-    "UGI",
-    "VVV",
-    "WMG",
-    "WMT",
-    "WSM",
-    "WWD",
-    "YMM"
+    "BMNR"
    ],
-   "count": 19,
+   "count": 1,
    "source": "scan_all",
-   "updated_at": 1795054181.4837382
+   "updated_at": 1795233888.464951
   }
  },
  "recent": [
   {
-   "op": "remove",
-   "group": "买",
-   "symbol": "SAP",
-   "source": "agent_remove",
-   "ts": 1795061255.842991
-  },
-  {
-   "op": "snapshot",
-   "group": "买买",
-   "count": 1,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795061260.344506
-  },
-  {
-   "op": "add",
-   "group": "买买",
-   "symbol": "SAP",
-   "source": "agent_add",
-   "ts": 1795061266.67247
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 4,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795061270.720625
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "CRM",
-   "source": "agent_remove",
-   "ts": 1795061282.317783
-  },
-  {
-   "op": "snapshot",
-   "group": "买买",
-   "count": 2,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795061289.559443
-  },
-  {
-   "op": "add",
-   "group": "买买",
-   "symbol": "CRM",
-   "source": "agent_add",
-   "ts": 1795061295.510128
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 3,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795061299.721359
-  },
-  {
    "op": "add",
    "group": "买",
-   "symbol": "AVAV",
+   "symbol": "HZN",
    "source": "agent_add",
-   "ts": 1795061342.717364
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 4,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795061346.720515
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "IONQ",
-   "source": "agent_add",
-   "ts": 1795061406.650292
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 5,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795061410.723934
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "SMMT",
-   "source": "agent_add",
-   "ts": 1795061462.1741261
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 6,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795061465.720842
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "XOM",
-   "source": "agent_add",
-   "ts": 1795061982.076768
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 7,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795061985.721767
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "FCX",
-   "source": "agent_add",
-   "ts": 1795062009.621452
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 8,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795062013.722663
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "COF",
-   "source": "agent_add",
-   "ts": 1795062025.083661
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 9,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795062028.719857
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "CNC",
-   "source": "agent_add",
-   "ts": 1795062158.835844
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 10,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795062162.721119
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "IAG",
-   "source": "agent_add",
-   "ts": 1795062173.46749
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 11,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795062177.722837
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "RGLD",
-   "source": "agent_add",
-   "ts": 1795062581.9820511
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 12,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795062585.7196422
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 1,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795063252.977385
-  },
-  {
-   "op": "add",
-   "group": "卖卖卖",
-   "symbol": "CAT",
-   "source": "agent_add",
-   "ts": 1795063262.592297
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "CVX",
-   "source": "agent_add",
-   "ts": 1795063270.705738
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 13,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795063274.722815
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "HUM",
-   "source": "agent_add",
-   "ts": 1795063334.334742
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 14,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795063338.722131
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "RITM",
-   "source": "agent_add",
-   "ts": 1795063386.386566
+   "ts": 1795183901.13913
   },
   {
    "op": "snapshot",
@@ -340,14 +123,14 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795063390.7224362
+   "ts": 1795183905.017407
   },
   {
    "op": "add",
    "group": "买",
-   "symbol": "VEEV",
+   "symbol": "TEM",
    "source": "agent_add",
-   "ts": 1795063464.371768
+   "ts": 1795183946.656908
   },
   {
    "op": "snapshot",
@@ -356,14 +139,14 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795063468.723092
+   "ts": 1795183953.017261
   },
   {
    "op": "add",
    "group": "买",
-   "symbol": "HL",
+   "symbol": "CNC",
    "source": "agent_add",
-   "ts": 1795063498.318746
+   "ts": 1795184031.295189
   },
   {
    "op": "snapshot",
@@ -372,14 +155,14 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795063502.7222762
+   "ts": 1795184036.018322
   },
   {
    "op": "add",
    "group": "买",
-   "symbol": "GTLB",
+   "symbol": "MRK",
    "source": "agent_add",
-   "ts": 1795063542.4664881
+   "ts": 1795184132.708732
   },
   {
    "op": "snapshot",
@@ -388,30 +171,14 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795063546.722388
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 2,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795063558.550891
-  },
-  {
-   "op": "add",
-   "group": "卖卖卖",
-   "symbol": "MUSA",
-   "source": "agent_add",
-   "ts": 1795063566.2350972
+   "ts": 1795184137.019986
   },
   {
    "op": "add",
    "group": "买",
-   "symbol": "EQNR",
+   "symbol": "BAM",
    "source": "agent_add",
-   "ts": 1795063614.8755279
+   "ts": 1795184298.6758761
   },
   {
    "op": "snapshot",
@@ -420,14 +187,14 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795063618.723617
+   "ts": 1795184305.019953
   },
   {
    "op": "add",
    "group": "买",
-   "symbol": "DB",
+   "symbol": "HPE",
    "source": "agent_add",
-   "ts": 1795063690.715424
+   "ts": 1795184500.304696
   },
   {
    "op": "snapshot",
@@ -436,14 +203,14 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795063694.7230039
+   "ts": 1795184506.01893
   },
   {
    "op": "add",
    "group": "买",
-   "symbol": "LYB",
+   "symbol": "MUFG",
    "source": "agent_add",
-   "ts": 1795063731.9944189
+   "ts": 1795184515.1195
   },
   {
    "op": "snapshot",
@@ -452,14 +219,14 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795063735.724266
+   "ts": 1795184519.020352
   },
   {
    "op": "add",
    "group": "买",
-   "symbol": "MEOH",
+   "symbol": "NBIX",
    "source": "agent_add",
-   "ts": 1795063747.118027
+   "ts": 1795184541.5099058
   },
   {
    "op": "snapshot",
@@ -468,1057 +235,14 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795063750.723592
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "NTAP",
-   "source": "agent_add",
-   "ts": 1795063763.436526
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 23,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795063767.723827
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "RIO",
-   "source": "agent_add",
-   "ts": 1795063776.373897
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 24,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795063780.722541
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "ACN",
-   "source": "agent_add",
-   "ts": 1795063815.166046
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 25,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795063818.723575
+   "ts": 1795184546.017792
   },
   {
    "op": "add",
    "group": "买",
    "symbol": "AMGN",
    "source": "agent_add",
-   "ts": 1795063911.855245
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 26,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795063916.723109
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "APH",
-   "source": "agent_add",
-   "ts": 1795063936.245099
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 27,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795063939.725663
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "BP",
-   "source": "agent_add",
-   "ts": 1795063962.542052
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 28,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795063966.7250712
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "KRMN",
-   "source": "agent_add",
-   "ts": 1795064005.404354
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 29,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795064009.7240021
-  },
-  {
-   "op": "add",
-   "group": "Wrong",
-   "symbol": "BKH",
-   "source": "manual_add",
-   "ts": 1795064094.639374
-  },
-  {
-   "op": "snapshot",
-   "group": "Wrong",
-   "count": 7,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795064097.720714
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 3,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795064111.7234938
-  },
-  {
-   "op": "snapshot",
-   "group": "买买",
-   "count": 3,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795064115.7218728
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "AZN",
-   "source": "agent_add",
-   "ts": 1795064329.8465059
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 30,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795064333.724184
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "SMCI",
-   "source": "agent_add",
-   "ts": 1795064352.330213
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 31,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795064356.723491
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "CDNS",
-   "source": "agent_add",
-   "ts": 1795064363.656575
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 32,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795064367.724906
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "GDDY",
-   "source": "agent_add",
-   "ts": 1795064418.265728
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 33,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795064422.722872
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "BETA",
-   "source": "agent_add",
-   "ts": 1795066144.918998
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 34,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795066148.722116
-  },
-  {
-   "op": "add",
-   "group": "卖卖卖",
-   "symbol": "CLH",
-   "source": "agent_add",
-   "ts": 1795066223.580108
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "FTDR",
-   "source": "agent_add",
-   "ts": 1795071143.928799
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 35,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795071151.727832
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "HPE",
-   "source": "agent_add",
-   "ts": 1795071166.637492
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 36,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795071174.7298748
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "PTEN",
-   "source": "agent_add",
-   "ts": 1795071332.450368
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 37,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795071336.726646
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "PFFA",
-   "source": "agent_add",
-   "ts": 1795071428.376529
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 38,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795071435.728711
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "FCX",
-   "source": "agent_remove",
-   "ts": 1795071800.700514
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 37,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795071804.7296991
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "COPX",
-   "source": "agent_remove",
-   "ts": 1795071949.996725
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 36,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795071953.726998
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 36,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795072358.781648
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "GOOGL",
-   "source": "agent_add",
-   "ts": 1795072361.899471
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 37,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795072366.152661
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 4,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795072433.24189
-  },
-  {
-   "op": "add",
-   "group": "卖卖卖",
-   "symbol": "GFL",
-   "source": "agent_add",
-   "ts": 1795072444.835169
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 5,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795072577.384951
-  },
-  {
-   "op": "add",
-   "group": "卖卖卖",
-   "symbol": "BNY",
-   "source": "agent_add",
-   "ts": 1795072586.835148
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 6,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795072598.119157
-  },
-  {
-   "op": "add",
-   "group": "卖卖卖",
-   "symbol": "GKOS",
-   "source": "agent_add",
-   "ts": 1795072608.620259
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 7,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795072617.2311318
-  },
-  {
-   "op": "add",
-   "group": "卖卖卖",
-   "symbol": "KMI",
-   "source": "agent_add",
-   "ts": 1795072628.020617
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 8,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795072668.239089
-  },
-  {
-   "op": "add",
-   "group": "卖卖卖",
-   "symbol": "PG",
-   "source": "agent_add",
-   "ts": 1795072678.64733
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 9,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795072807.208183
-  },
-  {
-   "op": "add",
-   "group": "卖卖卖",
-   "symbol": "VST",
-   "source": "agent_add",
-   "ts": 1795072818.583124
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 10,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795072927.338154
-  },
-  {
-   "op": "add",
-   "group": "卖卖卖",
-   "symbol": "TSCO",
-   "source": "agent_add",
-   "ts": 1795072937.7282822
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 11,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795073002.463021
-  },
-  {
-   "op": "add",
-   "group": "卖卖卖",
-   "symbol": "MIAX",
-   "source": "agent_add",
-   "ts": 1795073012.104289
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 12,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795073029.357274
-  },
-  {
-   "op": "add",
-   "group": "卖卖卖",
-   "symbol": "APP",
-   "source": "agent_add",
-   "ts": 1795073040.09803
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "FFIV",
-   "source": "agent_add",
-   "ts": 1795073065.711711
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 38,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795073072.1564422
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "TEM",
-   "source": "agent_add",
-   "ts": 1795073245.934303
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 39,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795073252.155825
-  },
-  {
-   "op": "add",
-   "group": "买",
-   "symbol": "PI",
-   "source": "agent_add",
-   "ts": 1795073311.9720051
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 40,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795073316.154954
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 13,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795073343.1534212
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 13,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795097389.0159318
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 13,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795098620.267713
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 13,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795098653.1711922
-  },
-  {
-   "op": "remove",
-   "group": "卖卖卖",
-   "symbol": "TSCO",
-   "source": "trade_remove",
-   "ts": 1795098699.784745
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 12,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795098703.170754
-  },
-  {
-   "op": "remove",
-   "group": "卖卖卖",
-   "symbol": "PG",
-   "source": "trade_remove",
-   "ts": 1795098713.481906
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 11,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795098717.168763
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 10,
-   "source": "passive",
-   "added": [],
-   "removed": [
-    "SQM"
-   ],
-   "ts": 1795098774.907003
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 10,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795098838.398439
-  },
-  {
-   "op": "remove",
-   "group": "卖卖卖",
-   "symbol": "MUSA",
-   "source": "trade_remove",
-   "ts": 1795098851.191197
-  },
-  {
-   "op": "remove",
-   "group": "卖卖卖",
-   "symbol": "GFL",
-   "source": "trade_remove",
-   "ts": 1795098865.14865
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 8,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795098868.396951
-  },
-  {
-   "op": "remove",
-   "group": "卖卖卖",
-   "symbol": "CLH",
-   "source": "trade_remove",
-   "ts": 1795098879.216623
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 7,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795098882.3938088
-  },
-  {
-   "op": "snapshot",
-   "group": "买买",
-   "count": 3,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795098888.3972712
-  },
-  {
-   "op": "remove",
-   "group": "买买",
-   "symbol": "TJX",
-   "source": "trade_remove",
-   "ts": 1795098933.147499
-  },
-  {
-   "op": "snapshot",
-   "group": "买买",
-   "count": 2,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795098936.396996
-  },
-  {
-   "op": "remove",
-   "group": "买买",
-   "symbol": "CRM",
-   "source": "trade_remove",
-   "ts": 1795098952.076542
-  },
-  {
-   "op": "snapshot",
-   "group": "买买",
-   "count": 1,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795098955.399389
-  },
-  {
-   "op": "remove",
-   "group": "卖卖卖",
-   "symbol": "CAT",
-   "source": "trade_remove",
-   "ts": 1795098982.3127391
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 6,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795098985.397059
-  },
-  {
-   "op": "remove",
-   "group": "卖卖卖",
-   "symbol": "KMI",
-   "source": "trade_remove",
-   "ts": 1795099000.87848
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 5,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099004.397457
-  },
-  {
-   "op": "remove",
-   "group": "卖卖卖",
-   "symbol": "GKOS",
-   "source": "trade_remove",
-   "ts": 1795099037.342774
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 4,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099040.398169
-  },
-  {
-   "op": "remove",
-   "group": "买买",
-   "symbol": "SAP",
-   "source": "manual_remove",
-   "ts": 1795099049.945009
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 40,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099059.395168
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "APH",
-   "source": "manual_remove",
-   "ts": 1795099084.8144362
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 39,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099088.396926
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "BRBR",
-   "source": "manual_remove",
-   "ts": 1795099093.490804
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 38,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099096.394598
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "COF",
-   "source": "trade_remove",
-   "ts": 1795099113.152203
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 37,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099116.398741
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "HPE",
-   "source": "manual_remove",
-   "ts": 1795099135.419738
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 36,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099138.3952398
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "IAG",
-   "source": "trade_remove",
-   "ts": 1795099154.821996
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 35,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099158.396035
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "VEEV",
-   "source": "trade_remove",
-   "ts": 1795099180.489196
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 34,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099184.3939662
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "SMCI",
-   "source": "trade_remove",
-   "ts": 1795099203.911031
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 33,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099207.398447
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "PTEN",
-   "source": "trade_remove",
-   "ts": 1795099225.567138
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 32,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099229.393642
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "KRMN",
-   "source": "manual_remove",
-   "ts": 1795099246.680373
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 31,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099250.394866
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "EQNR",
-   "source": "trade_remove",
-   "ts": 1795099269.8397
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 30,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099273.396857
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "DB",
-   "source": "trade_remove",
-   "ts": 1795099292.9134421
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 29,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099296.406153
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "AVAV",
-   "source": "trade_remove",
-   "ts": 1795099327.922157
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 28,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099331.398368
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "GTLB",
-   "source": "manual_remove",
-   "ts": 1795099351.59987
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 27,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099355.3991401
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "IONQ",
-   "source": "manual_remove",
-   "ts": 1795099367.828407
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 26,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099371.394376
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "NTAP",
-   "source": "manual_remove",
-   "ts": 1795099383.621888
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 25,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099387.397208
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 25,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099450.707078
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "FFIV",
-   "source": "manual_remove",
-   "ts": 1795099474.808249
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 24,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099477.706296
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "CDNS",
-   "source": "manual_remove",
-   "ts": 1795099505.13663
+   "ts": 1795184605.362543
   },
   {
    "op": "snapshot",
@@ -1527,39 +251,103 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795099508.7053928
+   "ts": 1795184609.021806
   },
   {
-   "op": "remove",
+   "op": "add",
    "group": "买",
-   "symbol": "LYB",
-   "source": "trade_remove",
-   "ts": 1795099530.8273861
-  },
-  {
-   "op": "snapshot",
-   "group": "买",
-   "count": 22,
-   "source": "passive",
-   "added": [],
-   "removed": [],
-   "ts": 1795099534.7042098
-  },
-  {
-   "op": "remove",
-   "group": "买",
-   "symbol": "PFFA",
-   "source": "trade_remove",
-   "ts": 1795099574.795319
+   "symbol": "DVA",
+   "source": "agent_add",
+   "ts": 1795184673.186538
   },
   {
    "op": "snapshot",
    "group": "买",
-   "count": 21,
+   "count": 24,
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795099578.7059462
+   "ts": 1795184680.0202491
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "KRMN",
+   "source": "agent_add",
+   "ts": 1795184787.820986
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 25,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795184793.0204952
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "NSC",
+   "source": "agent_add",
+   "ts": 1795184805.261301
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 26,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795184810.020886
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "TXT",
+   "source": "agent_add",
+   "ts": 1795184855.358125
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 27,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795184862.020643
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "AZN",
+   "source": "agent_add",
+   "ts": 1795185208.793615
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 28,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185213.0227451
+  },
+  {
+   "op": "snapshot",
+   "group": "卖卖卖",
+   "count": 5,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185226.018838
+  },
+  {
+   "op": "remove",
+   "group": "卖卖卖",
+   "symbol": "FUTU",
+   "source": "trade_remove",
+   "ts": 1795185249.6344588
   },
   {
    "op": "snapshot",
@@ -1568,14 +356,14 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795099593.704903
+   "ts": 1795185253.022632
   },
   {
    "op": "remove",
    "group": "卖卖卖",
-   "symbol": "APP",
+   "symbol": "ROAD",
    "source": "trade_remove",
-   "ts": 1795099607.699616
+   "ts": 1795185281.075487
   },
   {
    "op": "snapshot",
@@ -1584,14 +372,14 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795099610.704551
+   "ts": 1795185285.020571
   },
   {
    "op": "remove",
    "group": "卖卖卖",
-   "symbol": "MIAX",
+   "symbol": "ROST",
    "source": "trade_remove",
-   "ts": 1795099633.035757
+   "ts": 1795185308.056585
   },
   {
    "op": "snapshot",
@@ -1600,14 +388,110 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795099636.7041018
+   "ts": 1795185312.019818
   },
   {
    "op": "remove",
-   "group": "卖卖卖",
-   "symbol": "VST",
+   "group": "买",
+   "symbol": "BAM",
    "source": "trade_remove",
-   "ts": 1795099687.126483
+   "ts": 1795185394.180144
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 27,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185398.0195289
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "HUM",
+   "source": "manual_remove",
+   "ts": 1795185424.103369
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 26,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185427.018676
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "IBM",
+   "source": "manual_remove",
+   "ts": 1795185434.8036191
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 25,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185438.0205991
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "NBIX",
+   "source": "trade_remove",
+   "ts": 1795185452.1172009
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 24,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185455.020916
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "SAP",
+   "source": "trade_remove",
+   "ts": 1795185469.599767
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 23,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185473.021429
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "TEM",
+   "source": "trade_remove",
+   "ts": 1795185486.119437
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 22,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185490.0186
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "TXT",
+   "source": "trade_remove",
+   "ts": 1795185505.854081
   },
   {
    "op": "snapshot",
@@ -1616,14 +500,14 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795099837.4853928
+   "ts": 1795185509.019773
   },
   {
    "op": "remove",
    "group": "买",
-   "symbol": "GDDY",
+   "symbol": "XYZ",
    "source": "trade_remove",
-   "ts": 1795099865.524786
+   "ts": 1795185521.480345
   },
   {
    "op": "snapshot",
@@ -1632,14 +516,14 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795099869.488451
+   "ts": 1795185525.024024
   },
   {
    "op": "remove",
    "group": "买",
-   "symbol": "SMMT",
+   "symbol": "RGLD",
    "source": "trade_remove",
-   "ts": 1795099889.122444
+   "ts": 1795185548.21983
   },
   {
    "op": "snapshot",
@@ -1648,7 +532,160 @@
    "source": "passive",
    "added": [],
    "removed": [],
-   "ts": 1795099892.4857888
+   "ts": 1795185552.021543
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "MUFG",
+   "source": "trade_remove",
+   "ts": 1795185567.5747032
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 18,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185571.021429
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "IONQ",
+   "source": "trade_remove",
+   "ts": 1795185591.296224
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 17,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185595.022609
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "AZN",
+   "source": "trade_remove",
+   "ts": 1795185612.235565
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 16,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185616.021354
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "DVA",
+   "source": "manual_remove",
+   "ts": 1795185632.788873
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 15,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185636.021504
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "GOOGL",
+   "source": "trade_remove",
+   "ts": 1795185655.671517
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 14,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185659.0225532
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "HZN",
+   "source": "trade_remove",
+   "ts": 1795185683.3873138
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 13,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185687.025889
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "MRK",
+   "source": "trade_remove",
+   "ts": 1795185705.9129012
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 12,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185709.025655
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "XOM",
+   "source": "trade_remove",
+   "ts": 1795185735.098285
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 11,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185739.022012
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "KRMN",
+   "source": "trade_remove",
+   "ts": 1795185761.538623
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 10,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795185765.028378
+  },
+  {
+   "op": "snapshot",
+   "group": "买买",
+   "count": 0,
+   "source": "passive_empty",
+   "added": [],
+   "removed": [],
+   "ts": 1795185840.021077
   },
   {
    "op": "snapshot",
@@ -1657,45 +694,18 @@
    "source": "clear_groups",
    "added": [],
    "removed": [
-    "ACN",
     "AMGN",
-    "AZN",
-    "BETA",
-    "BP",
+    "APH",
+    "ASML",
     "CNC",
-    "CVX",
-    "FTDR",
-    "GOOGL",
-    "HL",
-    "HUM",
-    "MEOH",
-    "PI",
-    "RGLD",
-    "RIO",
-    "RITM",
-    "TEM",
-    "TGT",
-    "XOM"
+    "CNP",
+    "GEV",
+    "HPE",
+    "LITE",
+    "NSC",
+    "UNH"
    ],
-   "ts": 1795100018.983645
-  },
-  {
-   "op": "snapshot",
-   "group": "买买",
-   "count": 0,
-   "source": "clear_groups",
-   "added": [],
-   "removed": [],
-   "ts": 1795100022.23807
-  },
-  {
-   "op": "snapshot",
-   "group": "卖卖卖",
-   "count": 1,
-   "source": "collect",
-   "added": [],
-   "removed": [],
-   "ts": 1795100026.198129
+   "ts": 1795186003.338346
   },
   {
    "op": "snapshot",
@@ -1704,14 +714,1033 @@
    "source": "clear_groups",
    "added": [],
    "removed": [
-    "BNY"
+    "ESTC",
+    "IESC"
    ],
-   "ts": 1795100031.144277
+   "ts": 1795186022.639201
+  },
+  {
+   "op": "snapshot",
+   "group": "Earning",
+   "count": 13,
+   "source": "collect",
+   "added": [],
+   "removed": [],
+   "ts": 1795233796.156501
+  },
+  {
+   "op": "drop_group",
+   "group": "Earning",
+   "ts": 1795233816.726943
+  },
+  {
+   "op": "snapshot",
+   "group": "Earning",
+   "count": 0,
+   "source": "collect_empty",
+   "added": [],
+   "removed": [],
+   "ts": 1795233835.57197
+  },
+  {
+   "op": "snapshot",
+   "group": "Earning",
+   "count": 1,
+   "source": "collect",
+   "added": [
+    "BMNR"
+   ],
+   "removed": [],
+   "ts": 1795233850.660032
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 0,
+   "source": "clear_groups",
+   "added": [],
+   "removed": [],
+   "ts": 1795233870.256874
+  },
+  {
+   "op": "snapshot",
+   "group": "买买",
+   "count": 0,
+   "source": "clear_groups",
+   "added": [],
+   "removed": [],
+   "ts": 1795233874.11586
+  },
+  {
+   "op": "snapshot",
+   "group": "卖卖卖",
+   "count": 0,
+   "source": "clear_groups",
+   "added": [],
+   "removed": [],
+   "ts": 1795233877.369716
+  },
+  {
+   "op": "snapshot",
+   "group": "Earning",
+   "count": 1,
+   "source": "scan_all",
+   "added": [],
+   "removed": [],
+   "ts": 1795233888.464997
+  },
+  {
+   "op": "snapshot",
+   "group": "Wrong",
+   "count": 7,
+   "source": "collect",
+   "added": [],
+   "removed": [],
+   "ts": 1795233893.398651
+  },
+  {
+   "op": "snapshot",
+   "group": "Wrong",
+   "count": 7,
+   "source": "scan_all",
+   "added": [],
+   "removed": [],
+   "ts": 1795233893.40392
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 0,
+   "source": "scan_all",
+   "added": [],
+   "removed": [],
+   "ts": 1795233897.637494
+  },
+  {
+   "op": "snapshot",
+   "group": "买买",
+   "count": 0,
+   "source": "scan_all",
+   "added": [],
+   "removed": [],
+   "ts": 1795233901.8737862
+  },
+  {
+   "op": "snapshot",
+   "group": "卖卖卖",
+   "count": 0,
+   "source": "scan_all",
+   "added": [],
+   "removed": [],
+   "ts": 1795233906.106878
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "GEV",
+   "source": "agent_add",
+   "ts": 1795239538.832227
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 1,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795239542.6148522
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "AMD",
+   "source": "agent_add",
+   "ts": 1795239556.2884932
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 2,
+   "source": "collect",
+   "added": [],
+   "removed": [],
+   "ts": 1795239560.016421
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "APH",
+   "source": "agent_add",
+   "ts": 1795239563.0812218
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 3,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795239566.616619
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "ASX",
+   "source": "agent_add",
+   "ts": 1795239570.905259
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 4,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795239574.616024
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "CAT",
+   "source": "agent_add",
+   "ts": 1795239620.750962
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 5,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795239624.615381
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "META",
+   "source": "agent_add",
+   "ts": 1795239635.63812
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 6,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795239639.6137831
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "MRVL",
+   "source": "agent_add",
+   "ts": 1795239696.784171
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 7,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795239700.6144671
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "MU",
+   "source": "agent_add",
+   "ts": 1795239788.483395
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 8,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795239792.6154912
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "VRT",
+   "source": "agent_add",
+   "ts": 1795239804.714205
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 9,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795239808.61621
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "WPM",
+   "source": "agent_add",
+   "ts": 1795241111.815212
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 10,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241115.617225
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "BE",
+   "source": "agent_add",
+   "ts": 1795241152.7729878
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 11,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241156.617968
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "W",
+   "source": "agent_add",
+   "ts": 1795241248.508352
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 12,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241252.6169221
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "XYZ",
+   "source": "agent_add",
+   "ts": 1795241262.6528618
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 13,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241266.616742
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "ZETA",
+   "source": "agent_add",
+   "ts": 1795241270.559154
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 14,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241274.617889
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "STX",
+   "source": "agent_add",
+   "ts": 1795241392.855955
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 15,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241396.617643
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "CLS",
+   "source": "agent_add",
+   "ts": 1795241410.878465
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 16,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241414.6164842
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "CNP",
+   "source": "agent_add",
+   "ts": 1795241440.6268108
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 17,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241444.617679
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "HPE",
+   "source": "agent_add",
+   "ts": 1795241448.9775941
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 18,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241452.616451
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "ABNB",
+   "source": "agent_add",
+   "ts": 1795241662.714954
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 19,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241666.6171799
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "AMGN",
+   "source": "agent_add",
+   "ts": 1795241678.791272
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 20,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241682.6171892
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "CEG",
+   "source": "agent_add",
+   "ts": 1795241742.637131
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 21,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241746.619624
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "DCI",
+   "source": "agent_add",
+   "ts": 1795241754.6232488
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 22,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241758.618855
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "NTR",
+   "source": "agent_add",
+   "ts": 1795241926.7042692
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 23,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241930.62042
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "ON",
+   "source": "agent_add",
+   "ts": 1795241940.6709702
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 24,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241944.623112
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "RKLB",
+   "source": "agent_add",
+   "ts": 1795241993.0738492
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 25,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795241997.6236072
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "KMI",
+   "source": "agent_add",
+   "ts": 1795242170.0212648
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 26,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242174.0249448
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "MOS",
+   "source": "agent_add",
+   "ts": 1795242251.0654342
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 27,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242254.623883
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "YOU",
+   "source": "agent_add",
+   "ts": 1795242348.7185001
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 28,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242352.622946
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "RITM",
+   "source": "agent_add",
+   "ts": 1795242406.860283
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 29,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242410.6229692
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "PNW",
+   "source": "agent_add",
+   "ts": 1795242474.741793
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 30,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242478.622069
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "BLTE",
+   "source": "agent_add",
+   "ts": 1795242488.8386948
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 31,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242492.624098
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "SIMO",
+   "source": "agent_add",
+   "ts": 1795242574.86868
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 32,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242578.624251
+  },
+  {
+   "op": "remove",
+   "group": "买",
+   "symbol": "SIMO",
+   "source": "agent_remove",
+   "ts": 1795242584.107711
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 31,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242587.624815
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "URI",
+   "source": "agent_add",
+   "ts": 1795242670.730088
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 32,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242674.6235871
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "OWL",
+   "source": "agent_add",
+   "ts": 1795242723.013452
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 33,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242726.623359
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "ANET",
+   "source": "agent_add",
+   "ts": 1795242760.766704
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 34,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242764.623619
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "BNS",
+   "source": "agent_add",
+   "ts": 1795242779.0717351
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 35,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242782.624043
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "EQH",
+   "source": "agent_add",
+   "ts": 1795242844.3334122
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 36,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242850.621988
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "LUNR",
+   "source": "agent_add",
+   "ts": 1795242864.968918
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 37,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242868.623847
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "NSC",
+   "source": "agent_add",
+   "ts": 1795242873.047992
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 38,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242876.623227
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "APP",
+   "source": "agent_add",
+   "ts": 1795242921.236871
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 39,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242925.625634
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "BRKR",
+   "source": "agent_add",
+   "ts": 1795242935.457062
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 40,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795242939.625279
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "FAST",
+   "source": "agent_add",
+   "ts": 1795243001.052156
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 41,
+   "source": "collect",
+   "added": [],
+   "removed": [],
+   "ts": 1795243004.217748
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "FCNCA",
+   "source": "agent_add",
+   "ts": 1795243007.249664
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 42,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795243011.624959
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "FFIV",
+   "source": "agent_add",
+   "ts": 1795243029.1276958
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 43,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795243032.625519
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "FROG",
+   "source": "agent_add",
+   "ts": 1795243047.296928
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 44,
+   "source": "collect",
+   "added": [],
+   "removed": [],
+   "ts": 1795243050.24041
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "FTDR",
+   "source": "agent_add",
+   "ts": 1795243053.194308
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 45,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795243056.624285
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "GD",
+   "source": "agent_add",
+   "ts": 1795243061.3559418
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 46,
+   "source": "collect",
+   "added": [],
+   "removed": [],
+   "ts": 1795243066.2510452
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "GWW",
+   "source": "agent_add",
+   "ts": 1795243069.468302
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 47,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795243073.6256268
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "LECO",
+   "source": "agent_add",
+   "ts": 1795243091.165962
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 48,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795243095.623082
+  },
+  {
+   "op": "add",
+   "group": "买",
+   "symbol": "FISV",
+   "source": "agent_add",
+   "ts": 1795243185.510776
+  },
+  {
+   "op": "snapshot",
+   "group": "买",
+   "count": 49,
+   "source": "passive",
+   "added": [],
+   "removed": [],
+   "ts": 1795243189.624972
+  },
+  {
+   "op": "add",
+   "group": "买买",
+   "symbol": "IBM",
+   "source": "agent_add",
+   "ts": 1795243260.643409
+  },
+  {
+   "op": "snapshot",
+   "group": "买买",
+   "count": 1,
+   "source": "collect",
+   "added": [],
+   "removed": [],
+   "ts": 1795243266.664784
+  },
+  {
+   "op": "add",
+   "group": "买买",
+   "symbol": "MDLN",
+   "source": "agent_add",
+   "ts": 1795243277.0590029
+  },
+  {
+   "op": "snapshot",
+   "group": "买买",
+   "count": 2,
+   "source": "collect",
+   "added": [],
+   "removed": [],
+   "ts": 1795243281.316046
+  },
+  {
+   "op": "add",
+   "group": "买买",
+   "symbol": "NCLH",
+   "source": "agent_add",
+   "ts": 1795243291.712183
+  },
+  {
+   "op": "snapshot",
+   "group": "买买",
+   "count": 3,
+   "source": "collect",
+   "added": [],
+   "removed": [],
+   "ts": 1795243372.462603
+  },
+  {
+   "op": "add",
+   "group": "买买",
+   "symbol": "DOCN",
+   "source": "agent_add",
+   "ts": 1795243383.0744908
+  },
+  {
+   "op": "snapshot",
+   "group": "买买",
+   "count": 4,
+   "source": "collect",
+   "added": [],
+   "removed": [],
+   "ts": 1795243396.497659
+  },
+  {
+   "op": "add",
+   "group": "买买",
+   "symbol": "FN",
+   "source": "agent_add",
+   "ts": 1795243407.421213
+  },
+  {
+   "op": "snapshot",
+   "group": "买买",
+   "count": 5,
+   "source": "collect",
+   "added": [],
+   "removed": [],
+   "ts": 1795243438.4668748
+  },
+  {
+   "op": "add",
+   "group": "买买",
+   "symbol": "NVO",
+   "source": "agent_add",
+   "ts": 1795243448.8146062
   }
  ],
  "_meta": {
-  "updated_at": 1795100031.144277,
-  "updated_at_str": "2026-11-19 22:53:51",
+  "updated_at": 1795243448.8146062,
+  "updated_at_str": "2026-11-21 14:44:08",
   "groups": 5,
   "schema": "membership_v1"
  },

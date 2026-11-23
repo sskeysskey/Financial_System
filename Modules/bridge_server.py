@@ -735,6 +735,79 @@ def compact_orders(verbose=False):
         "schema": "full_v1" if verbose else "lean_v1",
     }
 
+# ---------------------------------------------------------------------------
+# ★ 账户记录页（/app/history）兜底写入：订单页为空时由插件调用
+#   key 规则与 Firstrade_order.py 一致：90185542-10000 起递增
+#   去重：同 symbol+side+date 的已有记录（非取消/待成交），数量相同或老记录无数量 → 视为同一笔
+# ---------------------------------------------------------------------------
+HIST_KEY_PREFIX = "90185542"
+HIST_KEY_START = 10000
+
+
+def _hist_key_num(key):
+    m = re.fullmatch(HIST_KEY_PREFIX + r"-(\d+)", str(key))
+    return int(m.group(1)) if m else None
+
+
+def _same_qty(a, b):
+    try:
+        return abs(float(a) - float(b)) < 1e-6
+    except (TypeError, ValueError):
+        return False
+
+
+def save_history_orders(records):
+    if not isinstance(records, list) or not records:
+        return {"added": 0, "skipped": 0, "invalid": 0, "total": 0}
+    with _ORDER_LOCK:
+        data = _load_json(ORDERS_JSON_PATH)
+        orders = _extract_orders(data)
+        nums = [n for n in (_hist_key_num(k) for k in orders) if n is not None and n >= HIST_KEY_START]
+        next_num = (max(nums) if nums else HIST_KEY_START - 1) + 1
+
+        pool = {}   # (symbol, side, date) -> [已有记录...]，匹配一次消耗一条
+        for v in orders.values():
+            if not isinstance(v, dict):
+                continue
+            if str(v.get("st") or "F").strip().upper()[:1] in ("C", "P"):
+                continue
+            fp = (str(v.get("symbol", "")).strip().upper(),
+                  str(v.get("side", "")).strip().lower(),
+                  str(v.get("date", "")).strip())
+            pool.setdefault(fp, []).append(v)
+
+        added = skipped = invalid = 0
+        for rec in records:
+            if not isinstance(rec, dict):
+                invalid += 1
+                continue
+            sym = str(rec.get("symbol", "")).strip().upper()
+            side = str(rec.get("side", "")).strip().lower()
+            d = str(rec.get("date", "")).strip()
+            qty = rec.get("quantity")
+            if not sym or side not in ("buy", "sell") or not d or qty in (None, "", 0):
+                invalid += 1
+                continue
+            cands = pool.get((sym, side, d), [])
+            hit = next((i for i, o in enumerate(cands)
+                        if o.get("quantity") in (None, "") or _same_qty(o.get("quantity"), qty)), None)
+            if hit is not None:
+                cands.pop(hit)
+                skipped += 1
+                continue
+            key = f"{HIST_KEY_PREFIX}-{next_num}"
+            next_num += 1
+            new_rec = dict(rec)
+            new_rec.update({"symbol": sym, "side": side, "date": d, "st": "F"})
+            orders[key] = _slim_order(new_rec)
+            added += 1
+            _log(f"[账户记录] 新增 {key}: {orders[key]}")
+
+        if added:
+            _write_orders(orders, False, 0)
+        total = len(orders)
+    return {"added": added, "skipped": skipped, "invalid": invalid, "total": total,
+            "bytes": _file_size(ORDERS_JSON_PATH)}
 
 def save_watchlist(incoming, overwrite=True, group="", groups=None):
     """★ v11：Earning 系列行情；每条带 group + updated_at（供 G 键缓存判断新鲜度）；写前 .bak"""
@@ -1234,6 +1307,17 @@ class StockRequestHandler(BaseHTTPRequestHandler):
                 body = self._read_json_body()
                 r = compact_orders(bool(body.get("verbose", False)))
                 self._reply(200, r)
+            except Exception as e:
+                self._reply(500, {"status": "error", "message": str(e)})
+            return
+
+        if path == "/sync_history_orders":
+            try:
+                body = self._read_json_body()
+                r = save_history_orders(body.get("records"))
+                out = {"status": "ok"}
+                out.update(r)
+                self._reply(200, out)
             except Exception as e:
                 self._reply(500, {"status": "error", "message": str(e)})
             return

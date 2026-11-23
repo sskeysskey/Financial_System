@@ -1,5 +1,5 @@
 #!/bin/bash
-# run_mw_yf_pipeline.sh —— 日更流水线：TE_Merged → Check_yesterday → MW(扩展版 MW_Bridge) → Verify_wrong → 清理 wrong.txt
+# 日更流水线：TE_Merged → Check_yesterday → MW → Verify_wrong → YF_Today → 清理 wrong.txt
 # 用法:
 #   bash run_mw_yf_pipeline.sh                  # 手动完整执行（第 4 步逐条确认）
 #   bash run_mw_yf_pipeline.sh --from check     # 从 Check_yesterday 开始
@@ -20,6 +20,7 @@ CHECK_SCRIPT="$FS_DIR/Query/Check_yesterday.py"
 MW_SCRIPT="$FS_DIR/Selenium/MW_Today.py"            # 备用引擎
 BRIDGE_SCRIPT="$FS_DIR/Selenium/MW_Bridge.py"       # 默认引擎：Chrome 扩展 + 本地桥接
 VERIFY_SCRIPT="$FS_DIR/Selenium/Verify_wrong.py"
+YF_SCRIPT="$FS_DIR/Selenium/YF_Today.py"           # 第 5 步：Yahoo Finance 补数据
 WRONG_TXT="$HOME/Coding/News/wrong.txt"     # 与 Verify_wrong.py 的 WRONG_TXT_PATH 一致
 EMPTY_JSON="$FS_DIR/Modules/Sectors_empty.json"
 DEBUG_CHROME="$FS_DIR/Selenium/mw_debug_chrome.sh"   # 仅 selenium 引擎使用
@@ -27,7 +28,7 @@ MW_ENGINE="${MW_ENGINE:-extension}"                  # extension | selenium
 LOG_DIR="$HOME/Library/Logs/mw_daily"
 LOCK_DIR="/tmp/mw_daily.lock"
 KEEP_LOG_DAYS=30
-TOTAL=4                            # 流水线步骤总数
+TOTAL=5                            # 流水线步骤总数
 RELOCK_AFTER_DONE=1                # 无人值守模式结束后熄屏（有密码时会自动锁屏），保证安全
 
 FROM="te"; UNATTENDED=0
@@ -156,6 +157,9 @@ if [ "$LAST_RC" -eq 0 ]; then
 elif [ "$LAST_RC" -gt 0 ]; then
     log "第 4 步未完全解决（退出码 $LAST_RC），wrong.txt 保留"
 fi
+
+# 第 5 步：YF_Today（Verify 之后、熄屏之前执行；run_step 会等它完全结束）
+run_step 5 "YF_Today" "$PY" -u "$YF_SCRIPT"
 
 EMPTY_OK=0
 if "$PY" -c 'import json,sys
