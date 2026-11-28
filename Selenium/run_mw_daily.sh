@@ -129,6 +129,28 @@ APPLESCRIPT
 # ======================= 主流程 =======================
 log "================ launcher 开始 ================"
 
+# 判断某日（YYYY-MM-DD）美股是否休市：周末或 NYSE 假日 → 返回 0；开市 → 返回 1；出错 → 返回 2
+is_market_closed() {
+    "$PY" -c 'import sys, datetime, holidays
+d = datetime.date.fromisoformat(sys.argv[1])
+if d.weekday() >= 5:
+    sys.exit(0)
+sys.exit(0 if d in holidays.NYSE(years=d.year) else 1)' "$1" 2>/dev/null
+}
+
+# 抓取的是美东"刚收盘的那个交易日"。北京时间 08:01 对应美东前一天晚上 19:01/20:01，
+# 所以美东当天的日期就是要抓的交易日。用 TZ 显式指定美东时区，不依赖本机时区设置。
+SESSION_DATE=$(TZ=America/New_York date +%F)
+
+is_market_closed "$SESSION_DATE"; rc=$?
+if [ "$rc" -eq 0 ]; then
+    log "美股 $SESSION_DATE 休市（周末或假日），无新数据，本次退出"
+    exit 0
+elif [ "$rc" -eq 2 ]; then
+    log "⚠️ 节假日判断失败（请检查 holidays 库），继续执行"
+fi
+log "目标交易日（美东）：$SESSION_DATE"
+
 if pipeline_running; then
     log "流水线已在运行（PID $(cat "$LOCK_DIR/pid")），本次退出"
     exit 0

@@ -1,25 +1,16 @@
 {
  "_meta": {
-  "updated_at": 1795233860.633179,
-  "updated_at_str": "2026-11-21 12:04:20",
-  "count": 1,
+  "updated_at": 1795834029.3826718,
+  "updated_at_str": "2026-11-28 10:47:09",
+  "count": 0,
   "mode": "overwrite",
   "group": "Earning",
   "groups": {
    "Earning": {
-    "updated_at": 1795233860.633179,
-    "count": 1
+    "updated_at": 1795834029.3826718,
+    "count": 0
    }
   }
  },
- "quotes": {
-  "BMNR": {
-   "symbol": "BMNR",
-   "change_pct": "-11.08%",
-   "change_pct_num": -11.081619,
-   "last": "13.40",
-   "group": "Earning",
-   "updated_at": 1795233860.633179
-  }
- }
+ "quotes": {}
 }

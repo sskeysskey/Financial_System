@@ -3,6 +3,7 @@ import os
 import sys
 import json
 import time
+import fcntl
 import argparse
 import subprocess
 from datetime import date
@@ -12,16 +13,30 @@ FILTER_PY   = f"{FIN}/JavaScript/Screener/Filter.py"
 COMPARE_PY  = f"{FIN}/JavaScript/TopETFs/Compare_Insert.py"
 EARNINGS_PY = f"{FIN}/Selenium/YF_Earnings_Combined.py"
 DUP_PY      = f"{FIN}/Query/Check_Earning_dup.py"
+INSERT_PY   = f"{FIN}/Operations/Insert_Earning_auto.py"
+ANALYSE_CMP_PY = f"{FIN}/Query/Analyse_Compare.py"
+RUN_ANALYSE_SH = f"{FIN}/Selenium/run_analyse.sh"
+BACKUP_PY   = f"{FIN}/Operations/Backup_Syncing.py"
 
 SCREENER_LOG = "/Users/yanzhang/Coding/News/screener_sectors.txt"
 STATE_FILE   = f"{FIN}/Selenium/pipeline_state.json"
+LOCK_FILE    = f"{FIN}/Selenium/.pipeline.lock"
 
 NO_CHANGE_MSG = "Sectors_All文件没有需要更新的内容"
 COMPARE_RC_SYNCED = 0
 COMPARE_RC_NEW_ETF = 2
 
-STAGES = ["filter", "compare", "earnings", "dup"]
-PYTHON = sys.executable  # 用当前解释器运行所有子程序
+STAGES = [
+    "filter",           # 1. 筛选器
+    "compare",          # 2. Compare_Insert
+    "earnings",         # 3. YF 财报抓取
+    "dup",              # 4. 财报重复检查
+    "insert",           # 5. Insert_Earning_auto --headless
+    "analyse_compare",  # 6. Analyse_Compare
+    "analyse_sh",       # 7. run_analyse.sh
+    "backup",           # 8. Backup_Syncing
+]
+PYTHON = sys.executable  # 用当前解释器运行所有 Python 子程序
 
 
 # ================= 进度记录 =================
@@ -51,13 +66,16 @@ def mark_done(state, stage):
 
 
 # ================= 通用工具 =================
-def run(script):
-    """运行子程序并返回退出码；开启自动化模式"""
+def py(script, *args):
+    """拼出用当前解释器运行 Python 脚本的命令"""
+    return [PYTHON, script, *args]
+
+def run(cmd, label):
+    """运行子命令并返回退出码（阻塞，直到子进程彻底结束）"""
     env = {**os.environ, "PIPELINE_AUTO": "1"}
-    name = os.path.basename(script)
-    print(f"\n========== [{time.strftime('%H:%M:%S')}] 运行 {name} ==========", flush=True)
-    rc = subprocess.run([PYTHON, script], env=env).returncode
-    print(f"========== {name} 退出码: {rc} ==========", flush=True)
+    print(f"\n========== [{time.strftime('%H:%M:%S')}] 运行 {label} ==========", flush=True)
+    rc = subprocess.run(cmd, env=env).returncode
+    print(f"========== {label} 退出码: {rc} ==========", flush=True)
     return rc
 
 def read_filter_result(since_ts):
@@ -92,7 +110,7 @@ def read_filter_result(since_ts):
 
 def stage_filter(state):
     start_ts = time.time()
-    rc = run(FILTER_PY)
+    rc = run(py(FILTER_PY), "Filter.py")
     if rc != 0:
         print("❌ Filter 异常退出，流程停止")
         return False
@@ -108,7 +126,7 @@ def stage_filter(state):
     return True
 
 def stage_compare(state):
-    rc = run(COMPARE_PY)
+    rc = run(py(COMPARE_PY), "Compare_Insert.py")
     if rc == COMPARE_RC_SYNCED:
         mark_done(state, "compare")
         return True
@@ -120,7 +138,7 @@ def stage_compare(state):
     return False
 
 def stage_earnings(state):
-    rc = run(EARNINGS_PY)
+    rc = run(py(EARNINGS_PY), "YF_Earnings_Combined.py")
     if rc == 0:
         mark_done(state, "earnings")
     else:
@@ -128,17 +146,37 @@ def stage_earnings(state):
     return True  # 保持原行为：earnings 失败也继续后面的步骤
 
 def stage_dup(state):
-    rc = run(DUP_PY)
+    rc = run(py(DUP_PY), "Check_Earning_dup.py")
     if rc == 0:
         mark_done(state, "dup")
+    return True  # 保持原行为
+
+def stage_cmd(state, stage, cmd, label):
+    """
+    新增步骤的通用执行器：失败即停止（与原来手动用 && 串联的行为一致）。
+    失败时不记为完成，下次运行会从本步重跑。
+    """
+    rc = run(cmd, label)
+    if rc != 0:
+        print(f"❌ {label} 失败（退出码 {rc}），流程停止，修复后重新运行将从本步继续")
+        return False
+    mark_done(state, stage)
     return True
 
 
 STAGE_FUNCS = {
-    "filter": stage_filter,
-    "compare": stage_compare,
+    "filter":   stage_filter,
+    "compare":  stage_compare,
     "earnings": stage_earnings,
-    "dup": stage_dup,
+    "dup":      stage_dup,
+    "insert": lambda st: stage_cmd(
+        st, "insert", py(INSERT_PY, "--headless"), "Insert_Earning_auto.py --headless"),
+    "analyse_compare": lambda st: stage_cmd(
+        st, "analyse_compare", py(ANALYSE_CMP_PY), "Analyse_Compare.py"),
+    "analyse_sh": lambda st: stage_cmd(
+        st, "analyse_sh", ["/bin/bash", RUN_ANALYSE_SH], "run_analyse.sh"),
+    "backup": lambda st: stage_cmd(
+        st, "backup", py(BACKUP_PY), "Backup_Syncing.py"),
 }
 
 
@@ -151,7 +189,18 @@ def parse_args():
                         help="清空今天的进度，从头开始")
     return parser.parse_args()
 
+def acquire_lock():
+    """防止连按快捷键导致两条流水线同时运行；返回的文件对象需保持存活"""
+    lock = open(LOCK_FILE, "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("⚠️ 已有流水线在运行中，本次触发忽略")
+        sys.exit(1)
+    return lock
+
 def main():
+    _lock = acquire_lock()  # 变量需保留引用，锁才会一直有效
     args = parse_args()
     state = load_state()
 
@@ -174,9 +223,9 @@ def main():
             print(f"⏭ {stage} 今天已完成，跳过")
             continue
         if not STAGE_FUNCS[stage](state):
-            return
+            return  # 暂停或出错：停止整条流水线，下次从断点继续
 
-    print("\n🎉 流水线结束")
+    print("\n🎉 全部流程结束")
 
 
 if __name__ == "__main__":

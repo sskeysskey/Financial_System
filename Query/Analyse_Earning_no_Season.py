@@ -14,8 +14,8 @@ BASE_PATH = USER_HOME
 # SYMBOL_TO_TRACE = ""
 # TARGET_DATE = ""
 
-SYMBOL_TO_TRACE = "BLCO"
-TARGET_DATE = "2026-10-12"
+SYMBOL_TO_TRACE = "ABT"
+TARGET_DATE = "2026-11-24"
 
 PATHS = {
     "config_dir": os.path.join(BASE_CODING_DIR, 'Financial_System', 'Modules'),
@@ -80,6 +80,8 @@ CONFIG = {
     "MARKETCAP_THRESHOLD_MEGA": 500_000_000_000,     # 超大市值起点 (5000亿)
     "MARKETCAP_THRESHOLD_GIANT": 1_000_000_000_000,  # 巨型市值起点 (1万亿)
     "COND5_WINDOW_DAYS": 6,
+
+    "REQUIRE_TODAY_DECLINE": True,   # 主流程要求当日收盘 < 前一交易日收盘
 
     # ============================================================
     # 【修改】回撤阈值统一按"市值"命名：
@@ -1255,18 +1257,10 @@ def run_condition_8_scan(stock_data_cache, config, log_detail, symbol_to_trace, 
                 log_detail(f"\n--- [{symbol}] 条件8: 跳过 (已被其它分组收录，且开启了 COND8_EXCLUDE_EXISTING_RESULTS)")
             continue
 
-        latest_price = data.get('latest_price')
-        prev_prices = data.get('prev_window_prices', [])
-
-        if not prev_prices or latest_price is None:
+        # 当日下跌判定：与主流程共用 check_today_declining
+        if not check_today_declining(data, symbol_to_trace, log_detail):
             if is_tracing:
-                log_detail(f"\n--- [{symbol}] 条件8: 跳过 (缺少前一交易日价格数据无法判断是否下跌)")
-            continue
-
-        prev_price = prev_prices[0]
-        if latest_price >= prev_price:
-            if is_tracing:
-                log_detail(f"\n--- [{symbol}] 条件8: 跳过 (最新收盘价 {latest_price:.2f} >= 前一日收盘价 {prev_price:.2f}，未处于下跌状态)")
+                log_detail(f"\n--- [{symbol}] 条件8: 跳过 (当日未下跌，详见上方[当日下跌门槛]日志)")
             continue
 
         part1_ok, _chain_desc = check_cond8_declining_earnings(data, config, log_detail, symbol_to_trace)
@@ -1534,6 +1528,24 @@ def apply_common_filters(data, symbol_to_trace, log_detail,
     if is_tracing: log_detail(f" - 最终裁定: 成功! 所有通用过滤条件均满足 (成交额通过级别: {turnover_mode})。")
     return True
 
+def check_today_declining(data, symbol_to_trace, log_detail):
+    """当日下跌门槛：最新收盘价 < 前一交易日收盘价。"""
+    symbol = data.get('symbol')
+    is_tracing = (symbol == symbol_to_trace)
+
+    prev_prices = data.get('prev_window_prices', [])
+    latest_price = data.get('latest_price')
+
+    if not prev_prices or prev_prices[0] is None or latest_price is None:
+        if is_tracing:
+            log_detail(" - [当日下跌门槛] 缺少前一交易日价格，拦截。")
+        return False
+
+    ok = latest_price < prev_prices[0]
+    if is_tracing:
+        log_detail(f" - [当日下跌门槛] 最新价 {latest_price:.2f} < 前一交易日 {prev_prices[0]:.2f} -> {ok}")
+    return ok
+
 def apply_post_filters(symbols, stock_data_cache, symbol_to_trace, log_detail):
     pe_valid_symbols = []
     pe_invalid_symbols = []
@@ -1605,6 +1617,11 @@ def run_processing_logic(log_detail):
             if not (data and data['is_valid']):
                 continue
             data['symbol'] = symbol
+
+            # ===== 新增：当日须下跌 =====
+            if CONFIG.get("REQUIRE_TODAY_DECLINE", True):
+                if not check_today_declining(data, SYMBOL_TO_TRACE, log_detail):
+                    continue
 
             passed_any, passed_cond4, passed_cond5, passed_cond6, passed_cond7 = check_entry_conditions(data, SYMBOL_TO_TRACE, log_detail)
             if not passed_any:

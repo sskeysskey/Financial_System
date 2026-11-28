@@ -277,6 +277,13 @@ def get_last_valid_trading_date():
         tqdm.write(f"⚠️ 计算交易日失败: {e}")
         return None
 
+CRYPTO_GROUPS = {"Crypto", "Currencies", "Indices"}   # 使用“自然日前一天”规则的分组
+
+def get_crypto_target_date():
+    """Crypto 7x24 交易：以 UTC 日期为准，目标日期为 UTC 自然日的前一天"""
+    utc_today = datetime.datetime.now(datetime.timezone.utc).date()
+    return (utc_today - datetime.timedelta(days=1)).strftime('%Y-%m-%d')
+
 def extract_data_via_js(driver, symbol):
     """使用注入 JS 的方式快速提取表格数据 (提取最新的前两条数据)"""
     js_script = """
@@ -392,12 +399,14 @@ def scrape_history():
     tasks_dict = load_tasks_from_json(SECTORS_JSON_PATH)
     alias_to_symbol = load_alias_mapping(SYMBOL_MAPPING_PATH)
     
-    # 获取最近的有效开盘日
-    last_valid_date = get_last_valid_trading_date()
-    if last_valid_date:
-        tqdm.write(f"📅 计算得出的最近有效开盘日为: {last_valid_date}")
+    # 获取最近的有效开盘日（NYSE，仅供非 Crypto 分组使用）
+    nyse_last_valid_date = get_last_valid_trading_date()
+    crypto_target_date = get_crypto_target_date()
+    if nyse_last_valid_date:
+        tqdm.write(f"📅 计算得出的最近有效开盘日为: {nyse_last_valid_date}")
     else:
         tqdm.write("⚠️ 无法计算最近有效开盘日，将使用网页原始日期。")
+    tqdm.write(f"🪙 Crypto 目标日期（自然日前一天）为: {crypto_target_date}")
     
     # 将字典展平为列表，方便使用 tqdm
     task_list = []
@@ -436,6 +445,12 @@ def scrape_history():
                 wait = WebDriverWait(driver, 8)
             # 获取当前分组的表类型
             table_type = get_table_type(group)
+
+            # 按分组选择目标日期：Crypto 用自然日前一天，其他分组用 NYSE 交易日
+            if group in CRYPTO_GROUPS:
+                last_valid_date = crypto_target_date
+            else:
+                last_valid_date = nyse_last_valid_date
             
             # 判断是否需要转译真实 Symbol 用于爬虫请求
             # 无论什么分组，只要映射表里有这个 symbol，就进行转译

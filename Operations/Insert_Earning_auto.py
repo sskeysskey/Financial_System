@@ -1080,6 +1080,14 @@ class MainWindow(QMainWindow):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+
+    if "--headless" in sys.argv:
+        # 无界面模式：构造 MainWindow 即完成所有自动写入，然后直接退出
+        w = MainWindow()
+        w.conn.close()
+        sys.exit(0)
+
+    # 原有的交互模式
     w = MainWindow()
     w.show()
     sys.exit(app.exec())

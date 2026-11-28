@@ -218,9 +218,9 @@
   </div>
   <button id="scanOrdersBtn" class="primary">⬇️ 手动抓取订单记录（为空时自动改抓账户记录）</button>
   <div class="row">
-    <label for="histDays" class="small">改抓账户记录：今天往前</label>
-    <input type="number" id="histDays" min="0" max="30" value="3" style="width:44px;">
-    <span class="small">天（有去重，重复抓不会重复写）</span>
+    <label for="histDays" class="small">改抓账户记录：最新交易日，再往前多抓</label>
+    <input type="number" id="histDays" min="0" max="10" value="0" style="width:44px;">
+    <span class="small">天（0=仅最新一天；有去重）</span>
   </div>
   <button id="scanHistoryBtn">⬇️ 只抓账户记录（/app/history，补漏用）</button>
   <button id="compactOrdersBtn">🗜 压缩本机订单 JSON（历史数据瘦身）</button>

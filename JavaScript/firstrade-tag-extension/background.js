@@ -315,24 +315,28 @@ const fmtOrd = (r) => {
 };
 const PHASE_TXT = { idle: '收尾', group: '切换/删建分组', diff: '比对差集', clear: '删除中', add: '添加中', verify: '复核中' };
 
-const HISTORY_DAYS = 2;          // 订单页为空时，改抓账户记录「今天往前 N 天」（popup 里可改）
+const HISTORY_EXTRA_DAYS = 0;    // 订单页为空时，改抓账户记录「最新交易日」，再往前多抓 N 天（0=仅最新一天，popup 里可改）
 const HISTORY_ALWAYS = false;    // true = 订单页抓成功后也再补抓一次账户记录（有去重，安全）
 
 const fmtHist = (r) => {
   const d = (r.server && r.server.data) || {};
-  if (!r.count) return `账户记录近 ${r.days} 天无买卖记录（读到 ${r.rawRows ?? 0} 行）`;
-  return `近 ${r.days} 天买卖 ${r.count} 笔` + (r.server && r.server.ok
-    ? `，新增 ${d.added ?? '?'} / 已存在跳过 ${d.skipped ?? '?'} / 累计 ${d.total ?? '?'}` : '，写入本机失败');
+  if (!r.count) return `账户记录里没有买卖记录（读到 ${r.rawRows ?? 0} 行，翻 ${r.pages ?? '?'} 页）`;
+  const span = r.latest ? (r.cutoff && r.cutoff !== r.latest ? `${r.cutoff}~${r.latest}` : r.latest) : '?';
+  return `最新交易日 ${span} 买卖 ${r.count} 笔（翻 ${r.pages} 页）` + (r.server && r.server.ok
+    ? `，新增 ${d.added ?? '?'} / 已存在跳过 ${d.skipped ?? '?'} / 累计 ${d.total ?? '?'}` : '，写入本机失败') +
+    (r.truncated ? `｜⚠ 可能没翻完（原因：${r.stopReason}）` : '');
 };
 
-/* ② 订单步骤：订单页抓到 0 笔 → 自动改走 /app/history */
+/* ② 订单步骤：订单页抓到 0 笔 / 空页面 / 加载失败 → 自动改走 /app/history（只抓最新交易日） */
 const ordersStep = (o) => ({
   page: 'orders', label: '② 抓取订单记录', msg: { action: 'FT_SCAN_ORDERS' }, fmt: fmtOrd,
+  readyTimeout: 25000,        // ★ 有兜底页面，不必干等 60 秒
+  attempts: 1,                // ★ 失败直接走兜底，不在订单页重试
   emptyCheck: r => !(r.count > 0),
   fallbackAlways: HISTORY_ALWAYS,
   fallback: {
     page: 'history', label: '改抓账户记录(history)',
-    msg: { action: 'FT_SCAN_HISTORY', days: o.historyDays ?? HISTORY_DAYS },
+    msg: { action: 'FT_SCAN_HISTORY', extraDays: o.historyDays ?? HISTORY_EXTRA_DAYS },
     fmt: fmtHist
   }
 });
@@ -442,8 +446,9 @@ async function reloadTabById(tabId) {
 /* 单个步骤（含重试）。订单页为空（emptyCheck 命中）时不重试，直接返回交给 fallback */
 async function runStep(s, i, kind, waitTick, progress, isFirst) {
   let ok = false, text = '', empty = false, originTabId = null;
+  const maxAttempts = s.attempts || STEP_ATTEMPTS;                     // ★ 新增
 
-  for (let attempt = 1; attempt <= STEP_ATTEMPTS && !ok; attempt++) {
+  for (let attempt = 1; attempt <= maxAttempts && !ok; attempt++) {    // ★ STEP_ATTEMPTS → maxAttempts
     if (attempt > 1) {
       await progress(i, `第 ${attempt} 次尝试`);
       await sleep(STEP_RETRY_GAP);
@@ -459,7 +464,7 @@ async function runStep(s, i, kind, waitTick, progress, isFirst) {
     }
 
     /* ② 正常执行 */
-    const r = await execOnPage({ page: s.page, msg: s.msg, kind, readyTimeout: READY_TIMEOUT });
+    const r = await execOnPage({ page: s.page, msg: s.msg, kind, readyTimeout: s.readyTimeout || READY_TIMEOUT });   // ★
     if (isFirst && attempt === 1) originTabId = r.originTabId || null;
     const tabId = r.tabId || null;
 
@@ -480,7 +485,7 @@ async function runStep(s, i, kind, waitTick, progress, isFirst) {
     }
 
     /* ③ 只有「页面没响应」才刷新；业务失败不刷新 */
-    if (!ok && attempt < STEP_ATTEMPTS) {
+    if (!ok && attempt < maxAttempts) {                                // ★ STEP_ATTEMPTS → maxAttempts
       const pageDown = !r.resp || !!r.resp.noReceiver;
       text += `｜第 ${attempt} 次未通过，准备重试`;
       if (s.page === 'watchlist' && pageDown && tabId) await reloadTabById(tabId);

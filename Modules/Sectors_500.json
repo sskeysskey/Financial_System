@@ -12,7 +12,9 @@
         "AEM",
         "FCX",
         "B",
-        "NUE"
+        "NUE",
+        "WPM",
+        "FNV"
     ],
     "Communication_Services": [
         "GOOGL",
@@ -49,9 +51,9 @@
         "DASH",
         "ORLY",
         "ROST",
-        "EBAY",
         "AZO",
-        "CVNA"
+        "CVNA",
+        "NKE"
     ],
     "Consumer_Defensive": [
         "WMT",
@@ -70,7 +72,8 @@
         "TGT",
         "DEO",
         "KMB",
-        "CCEP"
+        "CCEP",
+        "KDP"
     ],
     "Energy": [
         "XOM",
@@ -97,7 +100,8 @@
         "OKE",
         "TRGP",
         "LNG",
-        "OXY"
+        "OXY",
+        "FANG"
     ],
     "Financial_Services": [
         "JPM",
@@ -196,7 +200,8 @@
         "BDX",
         "EW",
         "IDXX",
-        "WAT"
+        "WAT",
+        "A"
     ],
     "Industrials": [
         "GE",
@@ -238,7 +243,9 @@
         "URI",
         "FAST",
         "SPCX",
-        "DAL"
+        "DAL",
+        "HONA",
+        "FERG"
     ],
     "Real_Estate": [
         "PLD",
@@ -248,7 +255,8 @@
         "SPG",
         "DLR",
         "O",
-        "PSA"
+        "PSA",
+        "VMRK"
     ],
     "Technology": [
         "AAPL",
@@ -306,7 +314,8 @@
         "SKHY",
         "GRMN",
         "ADSK",
-        "ANT"
+        "ANT",
+        "INFY"
     ],
     "Utilities": [
         "NEE",
@@ -316,6 +325,7 @@
         "CEG",
         "AEP",
         "D",
-        "XEL"
+        "XEL",
+        "SRE"
     ]
 }

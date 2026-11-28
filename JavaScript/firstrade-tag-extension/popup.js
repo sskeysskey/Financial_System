@@ -66,18 +66,20 @@ function fmtOrders(r) {
 function fmtHistory(r) {
   const d = (r.server && r.server.data) || {};
   if (!r.count) {
-    return `ℹ️ 账户记录近 ${r.days} 天没有买卖记录（读到 ${r.rawRows} 行）\n` +
+    return `ℹ️ 账户记录里没有买卖记录（读到 ${r.rawRows} 行，翻 ${r.pages} 页）\n` +
       `已跳过的类别：${JSON.stringify(r.skippedTypes || {})}`;
   }
+  const span = r.latest ? (r.cutoff && r.cutoff !== r.latest ? `${r.cutoff} ~ ${r.latest}` : r.latest) : '?';
   const srv = r.server && r.server.ok
     ? `已写入本机 ✅ 新增 ${d.added ?? '?'} / 已存在跳过 ${d.skipped ?? '?'} / 累计 ${d.total ?? '?'}`
     : ('写入本机失败：' + JSON.stringify(r.server || {}).slice(0, 200));
-  return `✅ 账户记录近 ${r.days} 天：读到 ${r.rawRows} 行，买卖 ${r.count} 笔（翻 ${r.pages} 页）\n${srv}\n` +
-    `跳过类别：${JSON.stringify(r.skippedTypes || {})}`;
+  return `✅ 账户记录最新交易日 ${span}：读到 ${r.rawRows} 行，买卖 ${r.count} 笔（翻 ${r.pages} 页）\n${srv}\n` +
+    `跳过类别：${JSON.stringify(r.skippedTypes || {})}` +
+    (r.truncated ? `\n⚠️ 可能没翻完所有页（原因：${r.stopReason}），请检查页面分页控件` : '');
 }
 const histDaysVal = () => {
   const n = parseInt($('histDays').value, 10);
-  return Number.isFinite(n) ? Math.max(0, Math.min(30, n)) : 3;
+  return Number.isFinite(n) ? Math.max(0, Math.min(10, n)) : 0;
 };
 function fmtQuotes(r) {
   const d = (r.server && r.server.data) || {};
@@ -274,7 +276,7 @@ async function refreshAgentStatus() {
 chrome.storage.local.get(
   ['stockData', 'maxTags', 'ftDebug', 'ftAutoPositions', 'ftAutoOrders', 'ftAutoWatchlist',
     'ftAutoScrape', 'ftWlManualList', 'ftOrderVerbose', 'ftWlSource', 'ftWlBack', 'ftWlAhead',
-    'ftWlClearFirst', 'ftWlAgent', 'ftWlRestoreGroup', 'ftWlTargetGroup', 'ftWlStrictSync', 'ftHistDays',
+    'ftWlClearFirst', 'ftWlAgent', 'ftWlRestoreGroup', 'ftWlTargetGroup', 'ftWlStrictSync', 'ftHistExtra',
     'ftWlMemberPassive', 'ftLastOp', 'ftWlKeepExtra', 'ftTradeMode', 'ftSymColor', 'ftWlGroupCap',
     'ftTradeEnabled', 'ftTradeDryRun', 'ftTradeRemoveAfter', 'ftTradePresets', 'ftWlGroupRebuild'],
   (res) => {
@@ -295,7 +297,7 @@ chrome.storage.local.get(
     $('wlTarget').value = tg;
     $('wlCap').value = parseInt(res.ftWlGroupCap, 10) > 0 ? res.ftWlGroupCap : 35;
     $('wlSrc').value = res.ftWlSource || 'earnings';
-    $('histDays').value = res.ftHistDays === undefined ? 2 : res.ftHistDays;
+    $('histDays').value = res.ftHistExtra === undefined ? 0 : res.ftHistExtra;
     $('wlBack').value = (res.ftWlBack === undefined ? 1 : res.ftWlBack);
     $('wlAhead').value = (res.ftWlAhead === undefined ? 0 : res.ftWlAhead);
     $('wlClearFirst').checked = res.ftWlClearFirst === true;
@@ -464,11 +466,12 @@ $('serverBtn').addEventListener('click', async () => {
 /* ---------- 订单 ---------- */
 $('scanOrdersBtn').addEventListener('click', () => runCombo('orders_smart', { historyDays: histDaysVal() }));
 $('scanHistoryBtn').addEventListener('click', () =>
-  runOp('history', { action: 'FT_SCAN_HISTORY', days: histDaysVal() }));
+  runOp('history', { action: 'FT_SCAN_HISTORY', extraDays: histDaysVal() }));
 $('histDays').addEventListener('change', () => {
   const v = histDaysVal();
   $('histDays').value = v;
-  chrome.storage.local.set({ ftHistDays: v }, () => setBridge(`改抓账户记录的范围：今天往前 ${v} 天`));
+  chrome.storage.local.set({ ftHistExtra: v }, () =>
+    setBridge(v ? `改抓账户记录：最新交易日，再往前多抓 ${v} 天` : '改抓账户记录：只抓最新交易日'));
 });
 
 $('compactOrdersBtn').addEventListener('click', async () => {

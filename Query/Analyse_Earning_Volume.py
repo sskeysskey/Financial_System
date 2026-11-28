@@ -17,8 +17,8 @@ BASE_PATH = USER_HOME
 # SYMBOL_TO_TRACE = "" 
 # TARGET_DATE = "" 
 
-SYMBOL_TO_TRACE = "WSM"
-TARGET_DATE = "2026-09-16"
+SYMBOL_TO_TRACE = "PI"
+TARGET_DATE = "2026-11-20"
 
 PATHS = {
     "config_dir": os.path.join(BASE_CODING_DIR, 'Financial_System', 'Modules'),
@@ -112,6 +112,9 @@ CONFIG = {
     "VOL_BACKFILL_REQUIRE_CLOSE_BELOW_OPEN": False,  # 放量日是否还要求收盘<=开盘
     "VOL_BACKFILL_SKIP_DAYS_WITH_PE_VOLUME": True,   # 放量日当天已是原生 PE_Volume 则跳过(交给回溯保留)
     "VOL_BACKFILL_INVALIDATE_ON_EARNINGS": True,     # 放量日之后出现新财报 -> 该放量日作废
+
+    # ========== 追字输出前提 ==========
+    "CHASE_REQUIRE_TODAY_DOWN": True,   # True=PE_Volume 追(回溯保留/补捞) 与 PE_Hot 连续命中追，要求今日收盘 < 昨收；今日上涨则不输出追
 
     # ========== [新增] PE_Volume_up 回溯追 ==========
     "VOL_UP_CHASE_ENABLED": True,
@@ -1018,6 +1021,11 @@ def check_pe_volume_retention(db_path, history_json_path, panel_json_path, curre
                 if is_tracing: log_detail(f"    x [回溯] {sym}: 今日规则A、规则B均未满足,未捞回。")
                 continue
 
+            # 今日必须严格下跌 (不受 RETENTION_ALLOW_UP_PERCENT 容忍值影响)
+            if CONFIG.get("CHASE_REQUIRE_TODAY_DOWN", True) and not (seq[-1][1] < seq[-2][1]):
+                if is_tracing: log_detail(f"    x [回溯] {sym}: 今日未下跌 (今收 {seq[-1][1]:.2f} >= 昨收 {seq[-2][1]:.2f})，不输出追。")
+                continue
+
             # 财报日过滤(与策略1一致)
             recent_dates = [r[0] for r in after_rows][-(earnings_days + 1):]
             hit_er = next((d for d in recent_dates if check_is_earnings_day(cursor, sym, d)), None)
@@ -1231,6 +1239,14 @@ def check_pe_volume_backfill(db_path, history_json_path, panel_json_path, curren
             if not anchor:
                 if is_tracing: log_detail(f"    x [补捞] {sym}: 窗口内无满足条件的放量下跌日。")
                 continue
+
+            # 今日必须下跌 (收盘 < 昨收)
+            if CONFIG.get("CHASE_REQUIRE_TODAY_DOWN", True):
+                prev_close_today = rows[-2][1] if len(rows) >= 2 else None
+                if prev_close_today is None or today_close >= prev_close_today:
+                    if is_tracing:
+                        log_detail(f"    x [补捞] {sym}: 今日未下跌 (今收 {today_close:.2f} >= 昨收 {prev_close_today})，不输出追。")
+                    continue
 
             ai, a_date, a_close, a_to, how, limit = anchor
             chase_n = sum(1 for j in range(ai + 1, len(rows)) if rows[j][1] < limit)
@@ -2380,6 +2396,26 @@ def check_turnover_rank(cursor, sector_name, symbol, latest_date_str, latest_tur
     
     return is_top_n
 
+def is_today_down(db_path, sector_map, sym, base_date_str):
+    """今日收盘 < 昨收 则返回 True；数据不足或板块缺失返回 False。"""
+    sector = sector_map.get(sym)
+    if not sector:
+        return False
+    conn = sqlite3.connect(db_path, timeout=60.0)
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            f'SELECT price FROM "{sector}" WHERE name = ? AND date <= ? AND price IS NOT NULL '
+            f'ORDER BY date DESC LIMIT 2', (sym, base_date_str))
+        rows = cur.fetchall()
+    except sqlite3.OperationalError:
+        rows = []
+    finally:
+        conn.close()
+    if len(rows) < 2:
+        return False
+    return rows[0][0] < rows[1][0]
+
 # ========== 修改：处理 PE_Hot 策略的独立函数 (接收动态白名单 + 增加市值维度 + 10天防暴涨过滤) ==========
 def process_pe_hot(db_path, sector_map, target_date_override, panel_json_path, history_json_path,
                    exclude_symbols, whitelist_symbols, prev_hot_symbols, log_detail):
@@ -2749,13 +2785,30 @@ def run_pe_volume_logic(log_detail):
         prev_hot_symbols, log_detail
     )
 
-    # ================= PE_Hot 连续命中追加"追" =================
+    # ================= PE_Hot: 连续命中判定 (今日未下跌 -> 直接移除; 下跌 -> 加"追") =================
     if prev_hot_date:
+        require_down = CONFIG.get("CHASE_REQUIRE_TODAY_DOWN", True)
+        kept_hot = []
         for sym in pe_hot_list:
-            if sym in prev_hot_symbols and sym in pe_hot_notes:
+            is_continuous = sym in prev_hot_symbols
+
+            # 连续命中且今日未下跌 -> 直接从 PE_Hot 移除
+            if is_continuous and require_down and not is_today_down(
+                    DB_FILE, symbol_to_sector_map, sym, base_date_str):
+                pe_hot_notes.pop(sym, None)
+                if SYMBOL_TO_TRACE == sym:
+                    log_detail(f"    🛑 [PE_Hot连续命中] {sym} 在上一期({prev_hot_date})也存在，但今日未下跌，从 PE_Hot 移除。")
+                continue
+
+            kept_hot.append(sym)
+
+            # 连续命中且今日下跌 -> 加"追"
+            if is_continuous and sym in pe_hot_notes:
                 pe_hot_notes[sym] = strip_chase(pe_hot_notes[sym]) + "追"
                 if SYMBOL_TO_TRACE == sym:
-                    log_detail(f"    - [PE_Hot连续命中] {sym} 在上一期({prev_hot_date})也存在，追加'追'字。")
+                    log_detail(f"    - [PE_Hot连续命中] {sym} 在上一期({prev_hot_date})也存在且今日下跌，追加'追'字。")
+
+        pe_hot_list = kept_hot
 
     # ================= 追踪汇总 =================
     if SYMBOL_TO_TRACE:

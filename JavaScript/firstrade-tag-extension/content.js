@@ -65,6 +65,18 @@
   const canScrapePositions = () => PAGE === 'positions' && gridLooksLike('positions');
   const canScrapeOrders = () => PAGE === 'orders' && gridLooksLike('orders');
   const canScrapeHistory = () => PAGE === 'history' && gridLooksLike('history');
+  /* ★ 订单页「没有任何订单」空状态（此时页面没有表格/col-id，gridLooksLike 必为 false） */
+  const NO_ORDER_RE = /您没有任何订单|没有任何订单|暂无订单|no orders|don'?t have any orders/i;
+  function ordersPageEmpty() {
+    if (PAGE !== 'orders') return false;
+    const scope = document.querySelector('main') || document.body;
+    const hit = Array.from(scope.querySelectorAll('h1,h2,h3,h4,p'))
+      .some(el => NO_ORDER_RE.test(el.textContent || ''));
+    if (!hit) return false;
+    const rows = Array.from(document.querySelectorAll('[row-id]'))
+      .filter(r => !r.closest('.ag-floating-top, .ag-floating-bottom')).length;
+    return rows === 0;                       // 有数据行时以数据为准
+  }
 
   /* 自选股自动化进行中 → 暂停一切 DOM 注入，减少干扰 */
   const automationBusy = () => window.__FT_AUTOMATION__ === true;
@@ -387,6 +399,55 @@
     return info;
   }
 
+  /* ==================== ★ 分页支持（AG Grid 分页条） ==================== */
+  function gridPagingInfo() {
+    const root = document.querySelector('.ag-paging-panel');
+    if (!root) return null;
+    const num = (ref) => {
+      const el = root.querySelector(`[data-ref="${ref}"]`);
+      if (!el) return null;
+      const n = parseInt(cleanText(el).replace(/[,\s]/g, ''), 10);
+      return Number.isFinite(n) ? n : null;
+    };
+    return {
+      first: num('lbFirstRowOnPage'),   // 本页第一行序号，例如 201
+      last: num('lbLastRowOnPage'),     // 本页最后一行序号，例如 202
+      total: num('lbRecordCount')       // 总记录数，例如 202
+    };
+  }
+
+  function gridPagingBtn(ref) {
+    const root = document.querySelector('.ag-paging-panel');
+    return root ? root.querySelector(`[data-ref="${ref}"]`) : null;
+  }
+
+  const pagingBtnOff = (b) => !b || b.disabled ||
+    b.getAttribute('aria-disabled') === 'true' || b.classList.contains('ag-disabled');
+
+  /* 返回：'moved' 已翻页 | 'last' 已是末页 | 'nobtn' 没有按钮 | 'stuck' 点了没反应 */
+  async function gotoGridPage(ref, prevFirst) {
+    const btn = gridPagingBtn(ref);
+    if (!btn) return 'nobtn';
+    if (pagingBtnOff(btn)) return 'last';
+    btn.click();
+    const t0 = Date.now();
+    while (Date.now() - t0 < 10000) {
+      await sleep(300);
+      const pg = gridPagingInfo();
+      if (pg && pg.first !== prevFirst) { await sleep(600); return 'moved'; }
+    }
+    return 'stuck';
+  }
+
+  /* 抓完后回到第 1 页，让网页恢复原来的视图 */
+  async function gotoFirstGridPage() {
+    for (let i = 0; i < 30; i++) {
+      const pg = gridPagingInfo();
+      if (!pg || pg.first === null || pg.first <= 1) return;
+      if ((await gotoGridPage('btFirst', pg.first)) !== 'moved') return;
+    }
+  }
+
   async function fullScan() {
     if (!canScrapePositions()) {
       return { ok: false, error: `当前页面不是持仓页（PAGE=${PAGE}），已拒绝抓取` };
@@ -394,15 +455,55 @@
     for (const sym of Object.keys(positionCache)) delete positionCache[sym];
     lastSentSig = '';
 
-    const sweep = await sweepGrid(scrapeGridData);
-    const r = await flushPositions(true, true);
+    const pages = [];
+    let stopReason = 'maxpages';
+    let allSwept = true;
+
+    for (let guard = 0; guard < 30; guard++) {          // 最多 30 页，防止死循环
+      const sweep = await sweepGrid(scrapeGridData);    // 滚动读完当前页
+      if (!sweep.end) allSwept = false;
+
+      const pg = gridPagingInfo();
+      pages.push({ page: pages.length + 1, first: pg?.first, last: pg?.last, total: pg?.total, steps: sweep.steps });
+      console.log('[FT] 持仓分页', pages[pages.length - 1]);
+
+      // 没有分页条，或已读到总数，就结束
+      if (!pg || pg.total === null || pg.last === null || pg.last >= pg.total) {
+        stopReason = 'done';
+        break;
+      }
+
+      const nx = await gotoGridPage('btNext', pg.first);
+      if (nx !== 'moved') { stopReason = nx; break; }   // 'stuck' / 'nobtn' / 'last' 都视为未完成
+    }
+
+    const finalPg = gridPagingInfo();
+    const total = finalPg ? finalPg.total : null;
     const n = Object.keys(positionCache).length;
-    flashToast(`${sweep.end ? '✅' : '⚠️'} 已抓取 ${n} 只持仓（滚动 ${sweep.steps} 次` +
-      `${sweep.end ? '' : '，未确认到底，请检查页面是否在前台'}）`);
-    return Object.assign({}, r, { sweep });
+    const complete = allSwept && stopReason === 'done' &&
+      (total === null || (finalPg.last ?? 0) >= total);
+
+    await gotoFirstGridPage();                          // 无论成败都切回第 1 页
+
+    if (!complete) {
+      flashToast(`⚠️ 持仓未完整抓取（${n}/${total ?? '?'}，原因：${stopReason}），未写入本机，请重试`, 4000);
+      return { ok: false, error: `分页未读完（原因：${stopReason}）`, pages, total, count: n };
+    }
+
+    const r = await flushPositions(true, true);
+    flashToast(`${r.ok ? '✅' : '❌'} 已抓取 ${n} 只持仓（共 ${pages.length} 页，页面总数 ${total ?? '?'}）`, 3000);
+    return Object.assign({}, r, { pages, total, count: n, stopReason: 'done' });
   }
 
   async function fullScanOrders() {
+    PAGE = detectPage();
+    if (ordersPageEmpty()) {
+      await sleep(1200);                     // 再确认一次，避免加载中的瞬时状态
+      if (ordersPageEmpty()) {
+        flashToast('ℹ️ 订单页为空（您没有任何订单）');
+        return { ok: true, empty: true, sweep: { steps: 0, end: true } };
+      }
+    }
     if (!canScrapeOrders()) {
       return { ok: false, error: `当前页面不是订单页（PAGE=${PAGE}），已拒绝抓取` };
     }
@@ -565,11 +666,13 @@
   }
 
   /* ==================== 5b. ★ 账户记录页 /app/history（订单页为空时的兜底） ====================
+   * 只抓「最新一个有买卖记录的日期」（可选再往前多抓 N 天，默认 0），自动翻页直到越过目标日期。
    * 字段映射与 Firstrade_order.py 完全一致：
    *   reportDate→date  transStr→side  symbol→symbol  quantity→quantity  amount→amount  tradePrice→price  st 固定 F
    * ======================================================================== */
-  const HIST_DEFAULT_DAYS = 3;          // 默认抓「今天往前 3 天」
+  const HIST_DEFAULT_EXTRA = 0;         // 最新交易日之外，再往前多抓几天
   const HIST_MAX_PAGES = 10;
+  const HIST_PAGE_SIZE_HINT = 20;       // 网页每页行数（仅用于判断「没翻页按钮但满页」是否可能被截断）
   const HIST_AMOUNT_DECIMALS = 0;       // 与 Firstrade_order.py 的 AMOUNT_DECIMALS 保持一致
   const HIST_PRICE_DECIMALS = 0;        // 与 Firstrade_order.py 的 PRICE_DECIMALS 保持一致（想保留小数改成 2）
   const HIST_ST = 'F';
@@ -586,12 +689,18 @@
   }
   const histRound = (n, dec) => { const f = Math.pow(10, dec); return Math.round(Math.abs(n) * f + 1e-9) / f; };
 
-  function isoDaysAgo(n) {
-    const d = new Date();
-    d.setHours(12, 0, 0, 0);
-    d.setDate(d.getDate() - n);
-    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  /* 'YYYY-MM-DD' 往前推 n 天 */
+  function shiftIso(iso, n) {
+    const [y, m, d] = String(iso).split('-').map(Number);
+    const dt = new Date(y, (m || 1) - 1, d || 1, 12, 0, 0, 0);
+    dt.setDate(dt.getDate() - n);
+    return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
   }
+
+  const histSideOf = (cells) => {
+    const tx = String((cells && cells.transStr) || '').trim();
+    return HIST_SIDE[tx] || HIST_SIDE[tx.toLowerCase()] || '';
+  };
 
   function histSymbol(cell) {
     const clone = cell.cloneNode(true);
@@ -622,33 +731,52 @@
   const histDomSig = () => Array.from(document.querySelectorAll('.ag-row[row-id]'))
     .map(r => r.getAttribute('row-id') + ':' + (r.textContent || '')).join('|');
 
+  /* 「下一页」按钮：多种选择器 + 文字兜底（排除弹窗里的日历翻月按钮） */
+  const HIST_NEXT_SEL = [
+    'button[aria-label*="下一页"]', 'button[aria-label*="下页"]', 'button[aria-label*="next" i]',
+    '[data-ref="btNext"]', '.ag-paging-button[aria-label*="Next"]',
+    '[data-pagination-next]', '[data-pagination-next-button]'
+  ].join(',');
+  const HIST_NEXT_TXT = /^(下一页|下页|next|›|»|>)$/i;
+  const histBtnOff = (b) => b.disabled || b.getAttribute('aria-disabled') === 'true' ||
+    b.hasAttribute('data-disabled') || b.classList.contains('ag-disabled');
+
+  function histNextBtn() {
+    const ok = (b) => b && !b.closest('[role="dialog"], #ft-trade-layer, #ft-wl-hud');
+    const bySel = Array.from(document.querySelectorAll(HIST_NEXT_SEL)).find(ok);
+    if (bySel) return bySel;
+    return Array.from(document.querySelectorAll('button, [role="button"]'))
+      .find(b => ok(b) && HIST_NEXT_TXT.test(cleanText(b))) || null;
+  }
+
+  /* 返回：'moved' 已翻页 | 'nobtn' 没有翻页控件 | 'last' 已是最后一页 | 'stuck' 点了但内容没变 */
   async function histNextPage() {
-    const btn = document.querySelector(
-      'button[aria-label*="下一页"], button[aria-label*="Next"], [data-ref="btNext"], .ag-paging-button[aria-label*="Next"]');
-    if (!btn) return false;
-    if (btn.disabled || btn.getAttribute('aria-disabled') === 'true' || btn.classList.contains('ag-disabled')) return false;
+    const btn = histNextBtn();
+    if (!btn) return 'nobtn';
+    if (histBtnOff(btn)) return 'last';
     const before = histDomSig();
     btn.click();
     const t0 = Date.now();
     while (Date.now() - t0 < 10000) {
       await sleep(300);
-      if (histDomSig() !== before) { await sleep(500); return true; }
+      if (histDomSig() !== before) { await sleep(500); return 'moved'; }
     }
-    return false;
+    return 'stuck';
   }
 
-  async function fullScanHistory(days) {
+  async function fullScanHistory(extraDays) {
     PAGE = detectPage();
     if (!canScrapeHistory()) {
       return { ok: false, error: `当前页面不是账户记录页或表格未加载（PAGE=${PAGE}），已拒绝抓取` };
     }
-    const nn = parseInt(days, 10);
-    const d = Number.isFinite(nn) && nn >= 0 ? nn : HIST_DEFAULT_DAYS;
-    const cutoff = isoDaysAgo(d);
+    const nn = parseInt(extraDays, 10);
+    const extra = Number.isFinite(nn) && nn >= 0 ? nn : HIST_DEFAULT_EXTRA;
 
-    /* 1) 读取（滚动 + 翻页；表格按日期倒序，本页最旧日期早于 cutoff 就不再翻） */
+    /* 1) 读取：滚动 + 翻页；边读边确定「最新买卖日」，越过 (最新买卖日 - extra) 就停
+     *    （表格按日期倒序；第一页若全是股息/利息等非买卖行，则继续翻页直到找到第一个买卖日） */
     const raw = [];
-    let pages = 0, allEnd = true;
+    let pages = 0, allEnd = true, latest = null, cutoff = null;
+    let stopReason = 'maxpages', lastPageRows = 0, lastOldest = null;
     while (pages < HIST_MAX_PAGES) {
       const buf = Object.create(null);
       const sw = await sweepGrid(() => collectHistoryRows(buf));
@@ -657,46 +785,63 @@
       const rows = Object.values(buf).sort((a, b) => a.idx - b.idx);
       let oldest = null;
       rows.forEach((r) => {
-        const dt = parseUpdatedDate(r.cells.reportDate);
-        if (dt && (!oldest || dt < oldest)) oldest = dt;
         raw.push(r);
+        const dt = parseUpdatedDate(r.cells.reportDate);
+        if (!dt) return;
+        if (!oldest || dt < oldest) oldest = dt;
+        if (histSideOf(r.cells) && (!latest || dt > latest)) latest = dt;
       });
-      if (!rows.length || !oldest || oldest < cutoff) break;
-      if (!(await histNextPage())) break;
+      lastPageRows = rows.length; lastOldest = oldest;
+      cutoff = latest ? shiftIso(latest, extra) : null;
+      if (!rows.length) { stopReason = 'empty'; break; }
+      if (cutoff && oldest && oldest < cutoff) { stopReason = 'passed'; break; }   // 已越过目标日期
+      const nx = await histNextPage();
+      if (nx !== 'moved') { stopReason = nx; break; }
     }
+    /* 可能没抓全：翻页卡住 / 到达页数上限 / 没找到翻页按钮但本页已满且仍在目标日期内 */
+    const truncated = !!cutoff && stopReason !== 'passed' && (
+      stopReason === 'stuck' || stopReason === 'maxpages' ||
+      (stopReason === 'nobtn' && lastPageRows >= HIST_PAGE_SIZE_HINT && lastOldest && lastOldest >= cutoff));
 
-    /* 2) 转换：只留买/卖，其它（股息、利息、转账…）跳过 */
+    /* 2) 转换：只留买/卖，其它（股息、利息、转账…）跳过；只要 >= cutoff 的 */
     const records = [], skippedTypes = {};
     let badRows = 0;
-    raw.forEach((r) => {
-      const c = r.cells;
-      const date = parseUpdatedDate(c.reportDate);
-      if (!date || date < cutoff) return;
-      const tx = String(c.transStr || '').trim();
-      const side = HIST_SIDE[tx] || HIST_SIDE[tx.toLowerCase()];
-      if (!side) { const k = tx || '(空)'; skippedTypes[k] = (skippedTypes[k] || 0) + 1; return; }
-      const symbol = String(c.symbol || '').trim().toUpperCase();
-      const qty = histNum(c.quantity), amt = histNum(c.amount), px = histNum(c.tradePrice);
-      if (!symbol || qty === null || amt === null || px === null) { badRows++; return; }
-      records.push({
-        symbol, side, date,
-        quantity: Math.abs(qty),
-        amount: histRound(amt, HIST_AMOUNT_DECIMALS),
-        price: histRound(px, HIST_PRICE_DECIMALS),
-        st: HIST_ST
+    if (cutoff) {
+      raw.forEach((r) => {
+        const c = r.cells;
+        const date = parseUpdatedDate(c.reportDate);
+        if (!date || date < cutoff) return;
+        const side = histSideOf(c);
+        if (!side) {
+          const k = String(c.transStr || '').trim() || '(空)';
+          skippedTypes[k] = (skippedTypes[k] || 0) + 1;
+          return;
+        }
+        const symbol = String(c.symbol || '').trim().toUpperCase();
+        const qty = histNum(c.quantity), amt = histNum(c.amount), px = histNum(c.tradePrice);
+        if (!symbol || qty === null || amt === null || px === null) { badRows++; return; }
+        records.push({
+          symbol, side, date,
+          quantity: Math.abs(qty),
+          amount: histRound(amt, HIST_AMOUNT_DECIMALS),
+          price: histRound(px, HIST_PRICE_DECIMALS),
+          st: HIST_ST
+        });
       });
-    });
+    }
 
     /* 3) 交给后台 → bridge_server 去重 + 分配 key */
     let server = null;
     if (records.length) server = await safeSendMessage({ action: 'FT_SYNC_HISTORY', payload: records });
     const sd = (server && server.data) || {};
+    const span = latest ? (cutoff !== latest ? `${cutoff}~${latest}` : latest) : '';
     flashToast(records.length
-      ? `${server && server.ok ? '✅' : '❌'} 账户记录：买卖 ${records.length} 笔，新增 ${sd.added ?? '?'} / 已存在 ${sd.skipped ?? '?'}`
-      : `ℹ️ 账户记录近 ${d} 天没有买卖记录`, 3200);
+      ? `${server && server.ok ? '✅' : '❌'} 账户记录 ${span}：买卖 ${records.length} 笔，新增 ${sd.added ?? '?'} / 已存在 ${sd.skipped ?? '?'}` +
+      (truncated ? '（⚠ 可能没翻完）' : '')
+      : `ℹ️ 账户记录里没有找到买卖记录`, 3200);
     return {
-      ok: true, days: d, cutoff, pages, rawRows: raw.length, count: records.length,
-      skippedTypes, badRows, sweepEnd: allEnd, server
+      ok: true, latest, cutoff, extraDays: extra, pages, rawRows: raw.length, count: records.length,
+      skippedTypes, badRows, sweepEnd: allEnd, stopReason, truncated, server
     };
   }
 
@@ -971,6 +1116,7 @@
       if (PAGE === 'positions' || PAGE === 'orders' || PAGE === 'history') {
         looks = gridLooksLike(PAGE);
         ready = looks && (rows > 0 || overlay);
+        if (PAGE === 'orders' && ordersPageEmpty()) { looks = true; ready = true; }   // ★ 空订单页也算就绪
       } else if (PAGE === 'watchlist') {
         const api = window.__FT_WL_API__;
         looks = !!(api && (document.querySelector('[role="grid"], .ag-root') || api.groupName()));
@@ -978,7 +1124,8 @@
       }
       sendResponse({
         ok: true, page: PAGE || 'other', path: location.pathname,
-        looks, ready, rows, loggedOut: pw && !looks, busy: automationBusy()
+        looks, ready, rows, empty: PAGE === 'orders' && ordersPageEmpty(),
+        loggedOut: pw && !looks, busy: automationBusy()
       });
       return;
     }
@@ -1044,13 +1191,16 @@
     }
 
     if (msg.action === 'FT_SCAN_ORDERS') {
-      fullScanOrders().then(r => sendResponse({ ok: true, count: Object.keys(orderCache).length, server: r }))
-        .catch(e => sendResponse({ ok: false, error: String(e) }));
+      fullScanOrders().then(r => sendResponse({
+        ok: true, empty: !!r.empty,
+        count: r.empty ? 0 : Object.keys(orderCache).length,    // 空订单页不要把旧缓存数量带出去
+        server: r
+      })).catch(e => sendResponse({ ok: false, error: String(e) }));
       return true;
     }
 
     if (msg.action === 'FT_SCAN_HISTORY') {
-      fullScanHistory(msg.days).then(r => sendResponse(r))
+      fullScanHistory(msg.extraDays).then(r => sendResponse(r))
         .catch(e => sendResponse({ ok: false, error: String(e) }));
       return true;
     }

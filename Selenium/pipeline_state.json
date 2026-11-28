@@ -1,9 +1,13 @@
 {
-  "date": "2026-11-18",
+  "date": "2026-11-28",
   "done": [
     "filter",
     "compare",
     "earnings",
-    "dup"
+    "dup",
+    "insert",
+    "analyse_compare",
+    "analyse_sh",
+    "backup"
   ]
 }

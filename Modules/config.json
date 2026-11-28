@@ -231,7 +231,7 @@
             "control"
         ],
         "actionType": "runInTerminal",
-        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/Financial_System/Operations/Insert_Earning_auto.py' && /Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/Financial_System/Query/Analyse_Compare.py'",
+        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/Financial_System/Operations/Insert_Earning_auto.py' --headless && /Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/Financial_System/Query/Analyse_Compare.py'",
         "message": "正在启动 Analyse_Compare 序列..."
     },
     {
@@ -678,8 +678,18 @@
             "command"
         ],
         "actionType": "runInTerminal",
-        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/python_code/OVideo/TC_remove.py'",
-        "message": "正在执行 TC_remove 脚本…"
+        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/python_code/OVideo/remove_TC.py'",
+        "message": "正在执行 remove_TC 脚本…"
+    },
+    {
+        "key": "o",
+        "modifiers": [
+            "option",
+            "command"
+        ],
+        "actionType": "runInTerminal",
+        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/python_code/OVideo/remove_episode_name.py'",
+        "message": "正在执行 remove_episode_name 脚本…"
     },
     {
         "key": "p",
@@ -798,6 +808,16 @@
         "message": "正在执行 Karing_Shift.scpt..."
     },
     {
+        "key": "t",
+        "modifiers": [
+            "control",
+            "option"
+        ],
+        "actionType": "runInTerminal",
+        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 /Users/yanzhang/Coding/python_code/News_recover.py",
+        "message": "正在执行 News_recover..."
+    },
+    {
         "key": "u",
         "modifiers": [
             "control",
@@ -880,7 +900,8 @@
     {
         "key": "y",
         "modifiers": [
-            "control"
+            "control",
+            "option"
         ],
         "actionType": "runInTerminal",
         "target": "/bin/bash /Users/yanzhang/Coding/Financial_System/Selenium/run_verify_yf.sh",
@@ -889,8 +910,7 @@
     {
         "key": "y",
         "modifiers": [
-            "control",
-            "option"
+            "control"
         ],
         "actionType": "runInTerminal",
         "target": "/bin/bash /Users/yanzhang/Coding/Financial_System/Selenium/run_mw_daily.sh",
