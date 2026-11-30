@@ -774,14 +774,9 @@
         "USDBRL": "美兑巴雷亚尔"
     },
     "Economics": {
-        "CorePCEY": "25 CorePCEY",
-        "PCEY": "25 PCEY",
-        "CorePCEM": "25 CorePCEM",
-        "USGDP": "25 USGDP",
-        "USConspending": "25 USConspending",
-        "USInitial": "03 USInitial",
         "USNonFarmA": "02 USNonFarmA",
         "USNonPMI": "03 USNonPMI",
+        "USInitial": "03 USInitial",
         "USNonFarm": "04 USNonFarm",
         "USUnemploy": "04 USUnemploy",
         "USConfidence": "04 USConfidence"
