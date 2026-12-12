@@ -38,6 +38,12 @@ FILTER_LIST = {
     'ImportPriceY', 'USTrade', 'CNYI', 'JPYI', 'EURI', 'CHFI', 'GBPI'
 }
 
+# 需要额外检查 volume 的板块（必须与 Sectors_All.json 中的键、数据库表名一致）
+VOLUME_CHECK_TABLE = "Indices"
+
+# volume 为空或为 0 时，不写入 empty 的豁免项目（仅对 volume 检查生效）
+VOLUME_EXEMPT_NAMES = {"VIX", "UK100", "Russell"}
+
 
 # ================= 提示（不阻塞自动化） =================
 
@@ -183,6 +189,21 @@ def load_existing_names(conn, table, date_str):
         print(f"数据库查询错误: {e} (表: {table})，该表全部按缺失处理")
         return set()
 
+def load_zero_volume_names(conn, table, date_str):
+    """取出某表在 date_str 中 volume 为空或为 0 的全部 name"""
+    safe_table = '"' + str(table).replace('"', '""') + '"'
+    try:
+        # CAST(... AS REAL) 同时覆盖 NULL、0、0.0、以及空字符串 ''
+        cur = conn.execute(
+            f"SELECT DISTINCT name FROM {safe_table} "
+            f"WHERE date = ? AND (volume IS NULL OR CAST(volume AS REAL) = 0)",
+            (date_str,),
+        )
+        return {r[0] for r in cur.fetchall()}
+    except sqlite3.Error as e:
+        print(f"volume 查询错误: {e} (表: {table})，本次不做 volume 检查")
+        return set()
+
 
 # ================= 主流程 =================
 
@@ -228,13 +249,29 @@ def main() -> int:
                 continue
 
             existing = load_existing_names(conn, table, target_date)
+
+            # Indices 分组：目标日期存在但 volume 为空/0 的，也视为缺失（豁免名单除外）
+            if table == VOLUME_CHECK_TABLE:
+                bad_volume = load_zero_volume_names(conn, table, target_date)
+                exempted = bad_volume & VOLUME_EXEMPT_NAMES
+                if exempted:
+                    print(f"  [{table}] volume 为空或为 0，但在豁免名单中，已忽略: {sorted(exempted)}")
+                bad_volume -= VOLUME_EXEMPT_NAMES
+                if bad_volume:
+                    print(f"  [{table}] volume 为空或为 0: {sorted(bad_volume)}")
+            else:
+                bad_volume = set()
+
             if not isinstance(sector_empty.get(table), list):
                 sector_empty[table] = []
             already = set(sector_empty[table])
 
             table_added = 0
             for name in names_in_table:
-                if name in FILTER_LIST or name in existing:
+                if name in FILTER_LIST:
+                    continue
+                # 已存在且 volume 正常 -> 跳过；不存在 或 volume 异常 -> 视为缺失
+                if name in existing and name not in bad_volume:
                     continue
                 missing_found = True
                 if name not in already:

@@ -1306,6 +1306,9 @@ class GroupWindow(QMainWindow):
         self.earning_history_data = earning_history_data or {}
 
         self.symbol_widgets_map = defaultdict(list)
+        # ===== ★ 持仓过滤开关 =====
+        self.hide_held = True         # 开关：是否隐藏已在持仓中的股票
+        self.held_set = set()          # 规范化后的持仓代码集合
 
         # ===== ★ 黑名单状态（分组级）=====
         self.sec_cfg = SectionFilterConfig()
@@ -1410,9 +1413,14 @@ class GroupWindow(QMainWindow):
 
     def _compute_views(self):
         self.hidden_info = {}
-        self.section_hidden = {}
+        self.section_hidden = defaultdict(int)   # 分组 → 黑名单隐藏数
+        self.held_hidden = defaultdict(int)      # 分组 → 持仓隐藏数
 
         def visible(sym, key):
+            # ★ 持仓过滤（优先于黑名单）
+            if self.hide_held and norm_symbol(sym) in self.held_set:
+                self.held_hidden[key] += 1
+                return False
             if not TB_OK:
                 return True
             groups = self.sec_cfg.get(key)
@@ -1428,24 +1436,46 @@ class GroupWindow(QMainWindow):
             lbl = section_label(key)
             if lbl not in info['sections']:
                 info['sections'].append(lbl)
-            self.section_hidden[key] = self.section_hidden.get(key, 0) + 1
+            self.section_hidden[key] += 1
             return False
 
         self.view_turning = [r for r in self.turning_data if visible(r['symbol'], SEC_TURNING)]
-        self.turning_hidden = len(self.turning_data) - len(self.view_turning)
+        self.turning_hidden = self.section_hidden[SEC_TURNING]
+        self.turning_held = self.held_hidden[SEC_TURNING]
+
         self.view_etf = [r for r in self.etf_data if visible(r['symbol'], SEC_ETF)]
-        self.etf_hidden = len(self.etf_data) - len(self.view_etf)
+        self.etf_hidden = self.section_hidden[SEC_ETF]
+        self.etf_held = self.held_hidden[SEC_ETF]
+
         self.view_resonance = []
         for item in self.resonance_data:
             key = reso_key(item['count'])
             vis = [s for s in item['symbols'] if visible(s, key)]
-            self.view_resonance.append({'count': item['count'], 'key': key, 'symbols': vis,
-                                        'total': len(item['symbols']),
-                                        'hidden': len(item['symbols']) - len(vis)})
+            self.view_resonance.append({
+                'count': item['count'], 'key': key, 'symbols': vis,
+                'total': len(item['symbols']),
+                'hidden': self.section_hidden[key],   # 黑名单
+                'held': self.held_hidden[key],        # 持仓
+            })
+
         self.list_turning = [r['symbol'] for r in self.view_turning]
         self.list_etf = [r['symbol'] for r in self.view_etf]
         self.list_resonance = [s for item in self.view_resonance for s in item['symbols']]
 
+    def _sync_hide_held_button(self):
+        if not hasattr(self, 'btn_hide_held'):
+            return
+        self.btn_hide_held.setText(f"🙈 隐藏持仓：{'开' if self.hide_held else '关'}")
+
+    def toggle_hide_held(self, checked):
+        self.hide_held = bool(checked)
+        self._sync_hide_held_button()
+        self.apply_blacklist_filter()
+        n = len(self.held_set)
+        self.statusBar().showMessage(
+            f"隐藏持仓：{'开' if self.hide_held else '关'}（持仓 {n} 只，"
+            f"转折/ETF/共振 中已隐藏 {sum(self.held_hidden.values())} 个显示位）", 6000)
+        
     def apply_blacklist_filter(self):
         self._compute_views()
         self._sync_navigation_list()
@@ -1624,6 +1654,7 @@ class GroupWindow(QMainWindow):
             if sym and isinstance(v, dict):
                 clean[sym] = v
         self.positions = clean
+        self.held_set = {norm_symbol(k) for k in clean}   # ★ 新增
         self.positions_meta = meta or {}
 
     def _sorted_holdings(self):
@@ -1644,8 +1675,9 @@ class GroupWindow(QMainWindow):
         return syms
 
     def reload_positions(self):
-        self.load_positions_data()
-        self._apply_sort()
+        self.load_positions_data()                # 会同步更新 held_set
+        self.list_holdings = self._sorted_holdings()
+        self.apply_blacklist_filter()             # ★ 重算三个分组的过滤结果并重绘
         ts = self.positions_meta.get('updated_at_str', '')
         self.statusBar().showMessage(
             f"已重新读取持仓：{len(self.positions)} 只 ｜ 数据时间 {ts or '未知'}", 8000)
@@ -1674,6 +1706,8 @@ class GroupWindow(QMainWindow):
         QShortcut(QKeySequence(Qt.Key.Key_A), self).activated.connect(self.add_current_to_watchlist)
         QShortcut(QKeySequence(Qt.Key.Key_R), self).activated.connect(self.reload_positions)
         QShortcut(QKeySequence(Qt.Key.Key_B), self).activated.connect(self.open_blacklist_settings)
+        QShortcut(QKeySequence(Qt.Key.Key_H), self).activated.connect(
+            lambda: self.btn_hide_held.toggle())
         self.wl_done.connect(self._on_wl_done)
         self.statusBar().showMessage(
             "提示：/ 搜索 ｜ a 加自选 ｜ R 重新读取持仓 ｜ B 分组黑名单设置 ｜ 右键卡片有更多操作 ｜ "
@@ -1710,6 +1744,16 @@ class GroupWindow(QMainWindow):
             b.clicked.connect(lambda _=False, f=slot: f())
             b.setEnabled(TB_OK or not need_tb)
             bar.addWidget(b)
+        self.btn_hide_held = QPushButton()
+        self.btn_hide_held.setObjectName("SortBtn")
+        self.btn_hide_held.setCheckable(True)
+        self.btn_hide_held.setChecked(self.hide_held)
+        self.btn_hide_held.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.btn_hide_held.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.btn_hide_held.setToolTip("开：转折 / ETF / 共振 中不显示已在持仓里的股票（快捷键 H）")
+        self.btn_hide_held.toggled.connect(self.toggle_hide_held)
+        self._sync_hide_held_button()
+        bar.addWidget(self.btn_hide_held)
         return bar
 
     def _update_bl_bar(self):
@@ -1992,11 +2036,15 @@ class GroupWindow(QMainWindow):
         title = f"转折 ({len(self.view_turning)}只 / ★{strong_n})"
         if self.turning_hidden:
             title += f" ⛔{self.turning_hidden}"
+        if self.turning_held:                              # ★ 新增
+            title += f" 🔒{self.turning_held}"
         main_lay.addWidget(self._create_section_container(title, col_lay, SEC_TURNING))
 
         if not self.view_turning:
-            msg = (f"最近的 {self.turning_hidden} 只转折\n均已被黑名单隐藏"
-                   if self.turning_hidden else "最近无转折信号")
+            if self.turning_hidden or self.turning_held:
+                msg = f"转折已被过滤\n黑名单 {self.turning_hidden} ｜ 持仓 {self.turning_held}"
+            else:
+                msg = "最近无转折信号"
             tip = QLabel(msg)
             tip.setStyleSheet("color:#888; font-size:16px; padding:12px;")
             col_lay.addWidget(tip)
@@ -2022,6 +2070,8 @@ class GroupWindow(QMainWindow):
         title = f"ETF ({len(self.view_etf)}只 / 🆕{new_n})"
         if self.etf_hidden:
             title += f" ⛔{self.etf_hidden}"
+        if self.etf_held:                                  # ★ 新增
+            title += f" 🔒{self.etf_held}"
         container = self._create_section_container(title, col_lay, SEC_ETF)
         container.setToolTip(
             f"规则：最新交易日 {self.etf_date or '—'}，属于 Sectors_All「ETFs」，"
@@ -2032,8 +2082,8 @@ class GroupWindow(QMainWindow):
         if not self.view_etf:
             if not self.etf_universe:
                 msg = "Sectors_All.json 中\n未找到 ETFs 分组"
-            elif self.etf_hidden:
-                msg = f"今日 {self.etf_hidden} 只 ETF\n均已被黑名单隐藏"
+            elif self.etf_hidden or self.etf_held:
+                msg = f"今日 ETF 信号已被过滤\n黑名单 {self.etf_hidden} ｜ 持仓 {self.etf_held}"
             else:
                 msg = f"最新交易日 {self.etf_date or '—'}\n无 Short + 缩量 ETF"
             tip = QLabel(msg)
@@ -2065,10 +2115,13 @@ class GroupWindow(QMainWindow):
             title = f"共振 {count} 个分组 ({len(symbols)}只 / ★{strong_n})"
             if item['hidden']:
                 title += f" ⛔{item['hidden']}"
+            if item['held']:                                  # ★ 新增
+                title += f" 🔒{item['held']}"
             main_lay.addWidget(self._create_section_container(title, col_lay, item['key']))
 
             if not symbols:
-                tip = QLabel(f"本组 {item['hidden']} 只\n均已被黑名单隐藏")
+                tip = QLabel(f"本组 {item['total']} 只均已隐藏\n"
+                             f"黑名单 {item['hidden']} ｜ 持仓 {item['held']}")
                 tip.setStyleSheet("color:#888; font-size:16px; padding:12px;")
                 col_lay.addWidget(tip)
                 self._add_separator(main_lay)

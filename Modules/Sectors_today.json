@@ -346,7 +346,6 @@
     "SLVP",
     "FEP",
     "NZAC",
-    "FCA",
     "IXG",
     "VXUS",
     "INCO",
@@ -385,9 +384,9 @@
     "RSPT",
     "FLLA",
     "FLAX",
-    "VRAI",
     "HNDL",
-    "SPXN"
+    "SPXN",
+    "BKLN"
   ],
   "Basic_Materials": [
     "LIN",
@@ -1259,7 +1258,8 @@
     "BLTE",
     "HTFL",
     "LIVN",
-    "SUPN"
+    "SUPN",
+    "ADPT"
   ],
   "Industrials": [
     "GE",
@@ -1611,7 +1611,6 @@
     "ROP",
     "SNOW",
     "MCHP",
-    "TEAM",
     "SMCI",
     "ADSK",
     "PLTR",
@@ -1831,7 +1830,6 @@
     "RNG",
     "IQMX",
     "MAAS",
-    "BRZE",
     "ANT"
   ],
   "Utilities": [

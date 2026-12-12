@@ -2,9 +2,9 @@
 (() => {
   const m = document.querySelector('meta[name="mw-bridge-token"]');
   if (!m || !m.content) return;
-  const autoMeta = document.querySelector('meta[name="mw-bridge-auto"]');
+  const meta = (n) => { const e = document.querySelector(`meta[name="${n}"]`); return !!(e && e.content === '1'); };
   chrome.runtime.sendMessage(
-    { type: 'mw_trigger', port: location.port || '80', token: m.content, auto: !!(autoMeta && autoMeta.content === '1') },
+    { type: 'mw_trigger', port: location.port || '80', token: m.content, auto: meta('mw-bridge-auto'), force: meta('mw-bridge-force') },
     (resp) => {
       const el = document.getElementById('status');
       if (!el) return;

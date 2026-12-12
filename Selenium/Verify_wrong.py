@@ -286,6 +286,12 @@ def run(args):
             hit = next((x for x in rows if x[0] == r["date"]), None)
             if hit is None:
                 latest = rows[0][0] if rows else None
+                # Crypto 全年无休，Yahoo 偶尔缺某天；若 Yahoo 已有更新日期，则按一致处理
+                if r["group"] == "Crypto" and latest and latest > r["date"]:
+                    r["status"] = "consistent"
+                    r["note"] = f"Crypto 缺口视为一致：Yahoo 无 {r['date']}，最新 {latest}"
+                    print(f"   {sym} {r['date']}  Crypto 缺口，按一致处理", flush=True)
+                    continue
                 r["status"] = "yf_no_date"
                 r["note"] = f"Yahoo 最新日期 {latest}，缺少 {r['date']}（可能尚未更新，下次再跑）"
                 print(f"   {sym} {r['date']}  Yahoo 无此日期（最新 {latest}）", flush=True)

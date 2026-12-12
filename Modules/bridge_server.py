@@ -250,6 +250,65 @@ def pending_count():
     with _TASK_LOCK:
         return sum(1 for t in _TASKS.values() if t["status"] in ("pending", "taken"))
 
+# ---------------------------------------------------------------------------
+# ★ 全自动流程状态机（Ctrl+3）：Firstrade_auto.py ⇄ bridge ⇄ 浏览器插件
+#   pending → login ⇄ need_manual → running → done / failed
+# ---------------------------------------------------------------------------
+_AUTO_LOCK = threading.Lock()
+_AUTO = {"id": "", "state": "idle", "detail": "", "steps": [], "ok": None,
+         "created_at": 0.0, "updated_at": 0.0}
+AUTO_ACTIVE = ("pending", "login", "need_manual", "running")
+AUTO_TERMINAL = ("done", "failed")
+AUTO_STALE_SEC = 150          # 进行中的任务超过这么久没有心跳 → 视为死掉，允许重新开始
+
+
+def _auto_snap():
+    d = dict(_AUTO)
+    d["steps"] = list(_AUTO.get("steps") or [])
+    return d
+
+
+def auto_new(force=False):
+    with _AUTO_LOCK:
+        now = time.time()
+        if (not force and _AUTO["state"] in AUTO_ACTIVE
+                and now - _AUTO["updated_at"] < AUTO_STALE_SEC):
+            return False, _auto_snap()
+        _AUTO.update({"id": "a%d" % int(now * 1000), "state": "pending",
+                      "detail": "等待浏览器插件接管…", "steps": [], "ok": None,
+                      "created_at": now, "updated_at": now})
+        _log(f"[自动] 新任务 {_AUTO['id']}")
+        return True, _auto_snap()
+
+
+def auto_claim(job_id):
+    with _AUTO_LOCK:
+        if _AUTO["state"] == "pending" and (not job_id or job_id == _AUTO["id"]):
+            _AUTO.update({"state": "login", "detail": "浏览器已接管，等待登录…", "updated_at": time.time()})
+            _log(f"[自动] {_AUTO['id']} 已被插件接管")
+            return True, _auto_snap()
+        return False, _auto_snap()
+
+
+def auto_update(job_id, state, detail="", steps=None, ok=None):
+    with _AUTO_LOCK:
+        if not job_id or job_id != _AUTO["id"] or _AUTO["state"] in AUTO_TERMINAL:
+            return False
+        if state not in ("login", "need_manual", "running", "done", "failed"):
+            return False
+        if state != _AUTO["state"]:
+            _log(f"[自动] {_AUTO['id']} {_AUTO['state']} → {state} {str(detail)[:60]}")
+        _AUTO["state"] = state
+        _AUTO["detail"] = str(detail or "")
+        if isinstance(steps, list):
+            _AUTO["steps"] = [str(x) for x in steps][:40]
+        if ok is not None:
+            _AUTO["ok"] = bool(ok)
+        elif state in AUTO_TERMINAL:
+            _AUTO["ok"] = (state == "done")
+        _AUTO["updated_at"] = time.time()
+        return True
+
 
 # ★ 增强版 AppleScript：寻找现有 watchlist Tab 并直接切为 active Tab！
 _ENSURE_TAB_APPLESCRIPT = '''
@@ -1227,6 +1286,11 @@ class StockRequestHandler(BaseHTTPRequestHandler):
             return {}
         return json.loads(raw.decode("utf-8"))
 
+    def _origin_ok(self):
+        """浏览器网页发起的跨域请求一定带 Origin；只放行本机脚本(无 Origin)和插件(chrome-extension://)"""
+        o = self.headers.get("Origin")
+        return (not o) or o.startswith("chrome-extension://")
+
     def _handle_symbol_task(self, action):
         """/wl_add 与 /wl_remove 共用：激活 watchlist Tab → 排队（同 symbol+分组去重）→ 可选阻塞等待结果"""
         try:
@@ -1277,6 +1341,8 @@ class StockRequestHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
+        if not self._origin_ok():
+            self._reply(403, {"status": "error", "message": "forbidden origin"}); return
 
         if path == "/sync_positions":
             try:
@@ -1583,6 +1649,26 @@ class StockRequestHandler(BaseHTTPRequestHandler):
                 self._reply(500, {"status": "error", "message": str(e)})
             return
         
+        if path in ("/auto_run", "/auto_claim", "/auto_state"):
+            if not self._origin_ok():
+                self._reply(403, {"status": "error", "message": "forbidden origin"})
+                return
+            try:
+                body = self._read_json_body()
+                if path == "/auto_run":
+                    created, job = auto_new(bool(body.get("force", False)))
+                    self._reply(200, {"status": "ok" if created else "busy", "job": job})
+                elif path == "/auto_claim":
+                    claimed, job = auto_claim(str(body.get("id", "")))
+                    self._reply(200, {"status": "ok", "claimed": claimed, "job": job})
+                else:
+                    ok = auto_update(str(body.get("id", "")), str(body.get("state", "")),
+                                     body.get("detail", ""), body.get("steps"), body.get("ok"))
+                    self._reply(200, {"status": "ok" if ok else "ignored"})
+            except Exception as e:
+                self._reply(500, {"status": "error", "message": str(e)})
+            return
+        
         if path == "/plot":
             try:
                 payload = self._read_json_body()
@@ -1619,6 +1705,7 @@ class StockRequestHandler(BaseHTTPRequestHandler):
                 "membership_bytes": _file_size(WL_MEMBERSHIP_JSON_PATH),
                 "wl_tasks_pending": pending_count(),
                 "quote_fresh_min": QUOTE_FRESH_MIN,
+                "auto_api": True,
                 "orders_bytes": _file_size(ORDERS_JSON_PATH),
                 "orders_schema_default": "full_v1" if ORDER_VERBOSE_DEFAULT else "lean_v1",
                 "earnings_release": EARNINGS_RELEASE_PATH,
@@ -1633,6 +1720,13 @@ class StockRequestHandler(BaseHTTPRequestHandler):
             })
             return
 
+        if path == "/auto_status":
+            with _AUTO_LOCK:
+                snap = _auto_snap()
+            snap["age"] = round(time.time() - snap["updated_at"], 1) if snap["updated_at"] else None
+            self._reply(200, snap)
+            return
+        
         if path == "/wl_groups":
             self._reply(200, {"status": "ok", "groups": WATCHLIST_GROUPS, "url": WATCHLIST_URL})
             return

@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "MW Daily Helper",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "在自用 Chrome 中按 MW_Bridge.py 下发的任务抓取 MarketWatch 每日数据",
-  "minimum_chrome_version": "116",
+  "minimum_chrome_version": "120",
   "permissions": [
     "tabs",
     "scripting",
-    "storage"
+    "storage",
+    "alarms"
   ],
   "host_permissions": [
     "https://*.marketwatch.com/*",

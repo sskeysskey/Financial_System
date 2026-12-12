@@ -20,8 +20,8 @@ BASE_CODING_DIR = os.path.join(USER_HOME, "Coding")
 # SYMBOL_TO_TRACE = ""
 # TARGET_DATE = ""
 
-SYMBOL_TO_TRACE = "EIDO"
-TARGET_DATE = "2026-11-03"
+SYMBOL_TO_TRACE = "ZS"
+TARGET_DATE = "2026-11-17"
 
 # 追踪日志路径
 LOG_FILE_PATH = os.path.join(USER_HOME, "Downloads", "OverBuy_trace_log.txt")
@@ -47,6 +47,7 @@ CONFIG = {
     "CHASE_SOURCE_GROUPS": ["Short", "Short_W"],   # [新增] 哪些分组的原生命中可作为锚点
     "CHASE_LOOKBACK_TRADING_DAYS": 26,     # 在锚点(原生Short_W)之后多少个交易日内有效
     "CHASE_MIN_DROP_PCT": 0.031,            # 收盘价需比锚点日收盘价低超过该比例
+    "CHASE_PEAK_DROP_PCT": 0.195,            # [新增] 收盘价需比"锚点~昨日"区间最高收盘低超过该比例（None=关闭）
     "CHASE_SUFFIX": "追",                  # 非原生(捞回)标识
     # ---------- [新增] ETF 特殊规则 ----------
     "ETF_RELAXED_ENABLED": True,          # ETF 特殊规则总开关
@@ -290,9 +291,11 @@ def build_native_chase_anchors(history_data, base_date):
 
 def find_chase_anchor(rows, anchor_items, min_drop=None):
     """
-    min_drop: 自定义最小回落比例；
-              None  -> 使用 CONFIG["CHASE_MIN_DROP_PCT"]（股票默认）
-              float('-inf') -> 不检查回落幅度（ETF 宽松模式）
+    返回 (锚点日期, 锚点收盘价, 用于排序/展示的回落比例, 锚点分组, 触发规则, 区间高点回落比例) 或 None
+    两条规则满足其一即可：
+      - "anchor": 当前收盘 相对 锚点收盘 回落 > min_drop
+      - "peak"  : 当前收盘 相对 [锚点日 ~ 昨日] 区间最高收盘 回落 > CONFIG["CHASE_PEAK_DROP_PCT"]
+    min_drop: None -> 使用 CONFIG["CHASE_MIN_DROP_PCT"]；float('-inf') -> 锚点规则不限幅度（ETF 用）
     """
     if not anchor_items or len(rows) < 2:
         return None
@@ -302,31 +305,54 @@ def find_chase_anchor(rows, anchor_items, min_drop=None):
     if price_curr is None or price_prev is None:
         return None
     price_curr, price_prev = float(price_curr), float(price_prev)
-    if not (price_curr < price_prev):          # 下跌检查（保留）
+    if not (price_curr < price_prev):          # 当前日需下跌（保留）
         return None
 
     lookback = CONFIG["CHASE_LOOKBACK_TRADING_DAYS"]
     if min_drop is None:
         min_drop = CONFIG["CHASE_MIN_DROP_PCT"]
+    peak_thr = CONFIG.get("CHASE_PEAK_DROP_PCT")
     window = rows[1:lookback + 1]
 
     best = None
     for a, grp in anchor_items:
-        if a >= date_curr:                  # 锚点必须严格早于当前交易日
+        if a >= date_curr:                     # 锚点必须严格早于当前交易日
             continue
-        matched = next((r for r in window if r[0] <= a and r[1] is not None), None)
-        if matched is None:
+
+        # 在窗口内找到第一个日期 <= 锚点日的行（即锚点交易日，或之前最近的交易日）
+        matched_idx = next((k for k in range(1, len(window) + 1)
+                            if rows[k][0] <= a and rows[k][1] is not None), None)
+        if matched_idx is None:
             continue
+        matched = rows[matched_idx]
         anchor_price = float(matched[1])
         if anchor_price <= 0:
             continue
-        drop = (anchor_price - price_curr) / anchor_price
-        if drop <= min_drop:
+
+        # 规则1：相对锚点收盘的回落
+        drop_anchor = (anchor_price - price_curr) / anchor_price
+
+        # 规则2：相对 [锚点日 ~ 昨日] 区间最高收盘的回落
+        # rows[1 .. matched_idx] 即为"昨日 ~ 锚点日"（降序），含锚点日
+        span_closes = [float(r[1]) for r in rows[1:matched_idx + 1] if r[1] is not None]
+        peak_price = max(span_closes)
+        drop_peak = (peak_price - price_curr) / peak_price if peak_price > 0 else 0.0
+
+        by_anchor = drop_anchor > min_drop
+        by_peak = peak_thr is not None and drop_peak > peak_thr
+        if not (by_anchor or by_peak):
             continue
+
+        if by_anchor:
+            rule, used = "anchor", drop_anchor
+        else:
+            rule, used = "peak", drop_peak
+
+        cand = (matched[0], anchor_price, used, grp, rule, drop_peak)
         if (best is None
-                or drop > best[2]
-                or (drop == best[2] and grp == "Short_W" and best[3] != "Short_W")):
-            best = (matched[0], anchor_price, drop, grp)
+                or used > best[2]
+                or (used == best[2] and grp == "Short_W" and best[3] != "Short_W")):
+            best = cand
     return best
 
 
@@ -511,7 +537,8 @@ def run_short_logic(log_detail):
     if chase_enabled:
         log_detail(f"[追] 已启用：来源分组={CONFIG['CHASE_SOURCE_GROUPS']}, "
            f"窗口={CONFIG['CHASE_LOOKBACK_TRADING_DAYS']}个交易日, "
-           f"股票回落{fmt_drop_thr(CONFIG['CHASE_MIN_DROP_PCT'])}, "
+           f"股票锚点回落{fmt_drop_thr(CONFIG['CHASE_MIN_DROP_PCT'])}, "
+           f"区间高点回落{fmt_drop_thr(CONFIG['CHASE_PEAK_DROP_PCT'])}, "
            f"ETF回落{fmt_drop_thr(CONFIG['ETF_CHASE_MIN_DROP_PCT'])}, "
            f"可用锚点股票数={len(chase_anchors)}")
 
@@ -675,18 +702,23 @@ def run_short_logic(log_detail):
                         chase_info = find_chase_anchor(rows, chase_anchors.get(symbol, []))
                     if is_tracing:
                         thr = CONFIG["ETF_CHASE_MIN_DROP_PCT"] if is_etf else CONFIG["CHASE_MIN_DROP_PCT"]
+                        peak_thr = CONFIG.get("CHASE_PEAK_DROP_PCT")
                         if chase_info:
+                            rule_txt = "锚点回落" if chase_info[4] == "anchor" else "区间高点回落"
                             log_detail(f"    ✓ [追] 锚点 {chase_info[0]} (来自 {chase_info[3]}) 收盘={chase_info[1]}, "
-                                    f"当前={price_curr}, 回落 {chase_info[2] * 100:.2f}% "
-                                    f"(阈值 {fmt_drop_thr(thr)})")
+                                       f"当前={price_curr}, 规则={rule_txt}, 回落 {chase_info[2] * 100:.2f}% "
+                                       f"(锚点阈值 {fmt_drop_thr(thr)}, 高点阈值 {fmt_drop_thr(peak_thr)})")
                         else:
                             log_detail(f"    - [追] 未满足（无有效原生锚点 / 回落不足 / 非下跌日）。 "
-                                    f"阈值 {fmt_drop_thr(thr)}，已知锚点: {chase_anchors.get(symbol, [])}")
+                                       f"锚点阈值 {fmt_drop_thr(thr)}, 高点阈值 {fmt_drop_thr(peak_thr)}，"
+                                       f"已知锚点: {chase_anchors.get(symbol, [])}")
                 if not chase_info:
                     if is_tracing:
                         log_detail(f"    x [失败] 成交额排名未达标且不满足'追'条件，跳过。")
                     continue
-                hit_reason = (f"{chase_suffix}[{chase_info[3]}锚点{chase_info[0]} 回落{chase_info[2] * 100:.2f}%]")
+                label = "高点回落" if chase_info[4] == "peak" else "回落"
+                hit_reason = (f"{chase_suffix}[{chase_info[3]}锚点{chase_info[0]} "
+                              f"{label}{chase_info[2] * 100:.2f}%]")
                 if etf_chase_info:
                     hit_reason = "ETF宽松-" + hit_reason
 

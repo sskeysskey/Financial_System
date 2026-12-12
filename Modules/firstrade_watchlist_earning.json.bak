@@ -1,25 +1,41 @@
 {
  "_meta": {
-  "updated_at": 1795661274.307455,
-  "updated_at_str": "2026-11-26 10:47:54",
-  "count": 1,
+  "updated_at": 1796961528.581481,
+  "updated_at_str": "2026-12-11 11:58:48",
+  "count": 3,
   "mode": "overwrite",
   "group": "Earning",
   "groups": {
    "Earning": {
-    "updated_at": 1795661274.307455,
-    "count": 1
+    "updated_at": 1796961528.581481,
+    "count": 3
    }
   }
  },
  "quotes": {
-  "BMA": {
-   "symbol": "BMA",
-   "change_pct": "+1.82%",
-   "change_pct_num": 1.81673,
-   "last": "51.00",
+  "COST": {
+   "symbol": "COST",
+   "change_pct": "-1.02%",
+   "change_pct_num": -1.021965,
+   "last": "1,070.20",
    "group": "Earning",
-   "updated_at": 1795661274.307455
+   "updated_at": 1796961528.581481
+  },
+  "PL": {
+   "symbol": "PL",
+   "change_pct": "-12.35%",
+   "change_pct_num": -12.351946,
+   "last": "10.36",
+   "group": "Earning",
+   "updated_at": 1796961528.581481
+  },
+  "RH": {
+   "symbol": "RH",
+   "change_pct": "-16.56%",
+   "change_pct_num": -16.56469,
+   "last": "75.00",
+   "group": "Earning",
+   "updated_at": 1796961528.581481
   }
  }
 }

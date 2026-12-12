@@ -17,6 +17,10 @@ INSERT_PY   = f"{FIN}/Operations/Insert_Earning_auto.py"
 ANALYSE_CMP_PY = f"{FIN}/Query/Analyse_Compare.py"
 RUN_ANALYSE_SH = f"{FIN}/Selenium/run_analyse.sh"
 BACKUP_PY   = f"{FIN}/Operations/Backup_Syncing.py"
+SYNC_SH     = "/Users/yanzhang/Coding/sh/sync_to_server.sh"
+FIRSTRADE_PY = f"{FIN}/Modules/Firstrade_auto.py"
+# 与原 Firstrade_auto_pipeline.sh 保持同一个解释器，避免 bridge_server.py 依赖缺失
+FIRSTRADE_PYTHON = "/Library/Frameworks/Python.framework/Versions/Current/bin/python3"
 
 SCREENER_LOG = "/Users/yanzhang/Coding/News/screener_sectors.txt"
 STATE_FILE   = f"{FIN}/Selenium/pipeline_state.json"
@@ -34,7 +38,9 @@ STAGES = [
     "insert",           # 5. Insert_Earning_auto --headless
     "analyse_compare",  # 6. Analyse_Compare
     "analyse_sh",       # 7. run_analyse.sh
-    "backup",           # 8. Backup_Syncing
+    "firstrade",        # 8. Firstrade 自动化（原 Firstrade_auto.py）
+    "backup",           # 9. Backup_Syncing
+    "sync",             # 10. 同步 LocalServer 到云服务器并重启服务
 ]
 PYTHON = sys.executable  # 用当前解释器运行所有 Python 子程序
 
@@ -175,8 +181,12 @@ STAGE_FUNCS = {
         st, "analyse_compare", py(ANALYSE_CMP_PY), "Analyse_Compare.py"),
     "analyse_sh": lambda st: stage_cmd(
         st, "analyse_sh", ["/bin/bash", RUN_ANALYSE_SH], "run_analyse.sh"),
+    "firstrade": lambda st: stage_cmd(
+        st, "firstrade", [FIRSTRADE_PYTHON, FIRSTRADE_PY], "Firstrade_auto.py"),
     "backup": lambda st: stage_cmd(
         st, "backup", py(BACKUP_PY), "Backup_Syncing.py"),
+    "sync": lambda st: stage_cmd(
+        st, "sync", ["/bin/bash", SYNC_SH], "sync_to_server.sh"),
 }
 
 

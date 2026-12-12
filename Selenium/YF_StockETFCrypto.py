@@ -58,48 +58,73 @@ PERIOD_2 = str(int(yesterday_end.timestamp()))
 print(f"🚀 抓取时间范围: {datetime.fromtimestamp(int(PERIOD_1)).date()} 至 {yesterday_end.date()}")
 
 # ================= 1. 数据库与 JSON 操作 =================
+# 这些分组只写入 date, name, price, volume 四列（不写 open/high/low）
+SIMPLE_FORMAT_GROUPS = {"Indices"}
 
 def create_table_if_not_exists(cursor, table_name):
-    """确保数据库表存在"""
+    """确保数据库表存在（Indices 使用简化结构）"""
     safe_table_name = f'"{table_name}"'
-    create_table_sql = f"""
-    CREATE TABLE IF NOT EXISTS {safe_table_name} (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        date TEXT,
-        name TEXT,
-        price REAL,
-        volume INTEGER,
-        open REAL,
-        high REAL,
-        low REAL,
-        UNIQUE(date, name)
-    );
-    """
+
+    if table_name in SIMPLE_FORMAT_GROUPS:
+        create_table_sql = f"""
+        CREATE TABLE IF NOT EXISTS {safe_table_name} (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            date TEXT,
+            name TEXT,
+            price REAL,
+            volume INTEGER,
+            UNIQUE(date, name)
+        );
+        """
+    else:
+        create_table_sql = f"""
+        CREATE TABLE IF NOT EXISTS {safe_table_name} (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            date TEXT,
+            name TEXT,
+            price REAL,
+            volume INTEGER,
+            open REAL,
+            high REAL,
+            low REAL,
+            UNIQUE(date, name)
+        );
+        """
     cursor.execute(create_table_sql)
 
 def insert_data_to_db(db_path, table_name, data_rows):
-    """将抓取的数据直接写入数据库"""
+    """将抓取的数据写入数据库"""
     if not data_rows:
         return False
-        
+
+    # 根据分组决定写入哪些列
+    if table_name in SIMPLE_FORMAT_GROUPS:
+        columns = ["date", "name", "price", "volume"]
+        # data_rows 的顺序是 (date, name, price, volume, open, high, low)，只取前四列
+        rows = [(r[0], r[1], r[2], r[3]) for r in data_rows]
+    else:
+        columns = ["date", "name", "price", "volume", "open", "high", "low"]
+        rows = data_rows
+
     conn = sqlite3.connect(db_path, timeout=60.0)
     cursor = conn.cursor()
     safe_table = f'"{table_name}"'
-    
+
     try:
         create_table_if_not_exists(cursor, table_name)
-        
+
+        col_list = ", ".join(columns)
+        placeholders = ", ".join(["?"] * len(columns))
+        update_set = ", ".join(
+            f"{c} = excluded.{c}" for c in columns if c not in ("date", "name")
+        )
+
         upsert_sql = f"""
-        INSERT INTO {safe_table} (date, name, price, volume, open, high, low)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(date, name) DO UPDATE SET
-            price = excluded.price,
-            volume = excluded.volume,
-            open = excluded.open,
-            high = excluded.high,
-            low = excluded.low;
+        INSERT INTO {safe_table} ({col_list})
+        VALUES ({placeholders})
+        ON CONFLICT(date, name) DO UPDATE SET {update_set};
         """
-        cursor.executemany(upsert_sql, data_rows)
+        cursor.executemany(upsert_sql, rows)
         conn.commit()
         return True
     except sqlite3.Error as e:
@@ -283,8 +308,8 @@ def scrape_history(json_path):
         pbar = tqdm(task_list, desc="总体进度", position=0)
         
         for symbol, group in pbar:
-            # 判断是否需要转译真实 Symbol 用于爬虫请求
-            if group == "Crypto" and symbol in alias_to_symbol:
+            # 只要 symbol 是映射表中的别名,就转译为真实 Yahoo 代码(对所有分组生效)
+            if symbol in alias_to_symbol:
                 scrape_symbol = alias_to_symbol[symbol]
                 pbar.set_description(f"处理中: {symbol} (转译为 {scrape_symbol}) [{group}]")
             else:

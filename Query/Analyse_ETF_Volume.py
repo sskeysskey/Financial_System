@@ -16,8 +16,8 @@ BASE_PATH = USER_HOME
 # SYMBOL_TO_TRACE = ""
 # TARGET_DATE = ""
 
-SYMBOL_TO_TRACE = "XLE"
-TARGET_DATE = "2026-10-08"
+SYMBOL_TO_TRACE = "SLX"
+TARGET_DATE = "2026-11-20"
 
 LOG_FILE_PATH = os.path.join(BASE_PATH, "Downloads", "ETF_Volume_trace_log.txt")
 ENABLE_TRACE_LOG_FILE = False   # 临时关闭日志文件; 需要时改为 True
@@ -51,7 +51,7 @@ CONFIG = {
 
     # ========== 策略1 附加："追" 规则 参数 【新增】 ==========
     "ETF_COND_HIGH_CHASE_LOOKBACK_TRADING_DAYS": 56,  # T日之前 N 个交易日内(不含T日)出现过原始 high 信号
-    "ETF_COND_HIGH_CHASE_DROP_THRESHOLD": 0.031,       # 今日收盘较 high 当日收盘下跌 >= 12%
+    "ETF_COND_HIGH_CHASE_DROP_THRESHOLD": 0.031,       # 今日收盘较 high 当日收盘下跌 >= 3.1%
     "ETF_COND_HIGH_CHASE_USE_DB_RECALC": True,        # 信号源①: 用数据库按策略1原规则重算历史 high
     "ETF_COND_HIGH_CHASE_USE_HISTORY": True,          # 信号源②: Earning_History.json 中 ETF_Volume_high (不带追)
     "ETF_HIGH_CHASE_MARK": "追",                      # Panel/History 中的标记
@@ -63,7 +63,7 @@ CONFIG = {
     "ETF_COND_LOW_TURNOVER_RANK_THRESHOLD": 3,     # 成交额排名前 N 名
 
     # ========== 策略2 附加："追" 规则 【新增】 ==========
-    "ETF_COND_LOW_CHASE_LOOKBACK_TRADING_DAYS": 56,   # 09-09 是 T 日前第 16 个交易日
+    "ETF_COND_LOW_CHASE_LOOKBACK_TRADING_DAYS": 56,
     "ETF_COND_LOW_CHASE_DROP_THRESHOLD": 0.031,
     "ETF_COND_LOW_CHASE_USE_HISTORY": True,           # 信号源: History 中 ETF_Volume_low (不带"追")
 
@@ -78,6 +78,17 @@ CONFIG = {
     "ETF_COND_DEEP_DROP_REQUIRE_DOWN": False,  # 是否额外要求 T 日收盘价 < T-1 收盘价
     "ETF_COND_DEEP_DROP_MAX_STALE_DAYS": 15,   # 最新数据距基准日超过 N 天视为停更, 跳过
     "ETF_DEEP_DROP_MARK": "乙",                # 深跌命中在 Panel 备注中的标记
+
+    # ========== ETF_low 规则 (独立分组) 参数 ==========
+    "ETF_LOW_RULE_LOOKBACK_MONTHS": 6,        # 回溯半年找最高收盘价
+    "ETF_LOW_RULE_DROP_THRESHOLD": 0.113,     # 较区间最高点跌幅 > 11.3% 才命中
+    "ETF_LOW_RULE_GROUP": "ETF_low",          # 写入 Panel / History 的分组名
+
+    # ===== 新增分档 =====
+    "ETF_LOWER_RULE_DROP_THRESHOLD": 0.195,   # 档2: > 19.5% -> ETF_lower
+    "ETF_LOWER_RULE_GROUP": "ETF_lower",
+    "ETF_LOWEST_RULE_DROP_THRESHOLD": 0.289,  # 档3: > 28.9% -> ETF_lowest
+    "ETF_LOWEST_RULE_GROUP": "ETF_lowest",
 }
 
 
@@ -301,7 +312,7 @@ def get_etf_yearly_turnover_top_symbols(db_path, symbols, base_date, log_detail,
     对给定的 ETF 列表，逐个判断其"最新成交额(<=基准日)"是否为过去 lookback_months 个月的前 rank_threshold 名。
     返回符合条件的 symbol 集合（用于在 Panel 中追加 "甲" 标记）。
     """
-    log_detail(f"\n========== 计算 ETF_Volume_low 的年度成交额前 {rank_threshold} 名 (标记'甲') ==========")
+    log_detail(f"\n========== 计算年度成交额前 {rank_threshold} 名 (标记'甲') ==========")
     result = set()
     if not symbols:
         log_detail(" - 输入列表为空，跳过。")
@@ -873,6 +884,152 @@ def process_etf_deep_drop(db_path, base_date, symbol_to_trace, log_detail):
     log_detail(f"\n策略3 筛选完成，共命中 {len(results)} 个 ETF: {results}")
     return results, detail_map
 
+def classify_low_rule_tier(drop_pct):
+    """按回撤幅度划分分组, 高档优先, 互斥。未达到最低档返回 None。"""
+    lowest_th = CONFIG.get("ETF_LOWEST_RULE_DROP_THRESHOLD", 0.289)
+    lower_th = CONFIG.get("ETF_LOWER_RULE_DROP_THRESHOLD", 0.195)
+    base_th = CONFIG.get("ETF_LOW_RULE_DROP_THRESHOLD", 0.113)
+
+    if drop_pct > lowest_th:
+        return CONFIG.get("ETF_LOWEST_RULE_GROUP", "ETF_lowest")
+    if drop_pct > lower_th:
+        return CONFIG.get("ETF_LOWER_RULE_GROUP", "ETF_lower")
+    if drop_pct > base_th:
+        return CONFIG.get("ETF_LOW_RULE_GROUP", "ETF_low")
+    return None
+
+def process_etf_low_rule(db_path, base_date, symbol_to_trace, log_detail):
+    """
+    ETF_low 规则 (独立分组):
+    T 日收盘价 < T-1 收盘价 (今日下跌), 且
+    T 日收盘价 较 近 N 个月最高收盘价 跌幅 > 阈值 (默认 11.3%)
+    返回 (results, detail_map)
+    """
+    log_detail("\n========== 开始执行 ETF_low 规则 (今日下跌 + 半年高点回撤) ==========")
+
+    lookback_months = CONFIG.get("ETF_LOW_RULE_LOOKBACK_MONTHS", 6)
+    drop_threshold = CONFIG.get("ETF_LOW_RULE_DROP_THRESHOLD", 0.113)
+    max_stale_days = CONFIG.get("ETF_MAX_STALE_DAYS", 15)
+
+    try:
+        base_dt = _parse_date(base_date)
+    except Exception as e:
+        log_detail(f"错误: 基准日期解析失败: {e}")
+        return [], {}
+
+    start_date_str = (base_dt - datetime.timedelta(days=lookback_months * 30)).strftime("%Y-%m-%d")
+    log_detail(f"参数: 回溯 {lookback_months} 个月 | 回撤 > {drop_threshold:.2%} | "
+               f"区间 [{start_date_str} ~ {base_date}]")
+
+    results, detail_map = [], {}
+    stat = {"total": 0, "no_data": 0, "stale": 0, "not_down": 0, "drop_not_enough": 0, "hit": 0}
+
+    conn = sqlite3.connect(db_path, timeout=60.0)
+    cursor = conn.cursor()
+    try:
+        all_etfs = _get_all_etfs(cursor, log_detail)
+    except Exception as e:
+        log_detail(f"错误: 无法读取 ETFs 数据表: {e}")
+        conn.close()
+        return [], {}
+
+    for symbol in all_etfs:
+        stat["total"] += 1
+        is_tracing = (symbol == symbol_to_trace)
+        if is_tracing:
+            log_detail(f"\n--- [ETF_low 规则] 检查 ETF {symbol} ---")
+
+        cursor.execute(
+            'SELECT date, price FROM "ETFs" WHERE name = ? AND date >= ? AND date <= ? '
+            'ORDER BY date DESC',
+            (symbol, start_date_str, base_date)
+        )
+        rows = [(d, p) for d, p in cursor.fetchall() if p is not None]
+        if len(rows) < 2:
+            stat["no_data"] += 1
+            if is_tracing: log_detail("    x 有效价格数据不足 2 天")
+            continue
+
+        latest_date, latest_price = rows[0]
+        prev_date, prev_price = rows[1]
+
+        if _is_stale(latest_date, base_dt, max_stale_days):
+            stat["stale"] += 1
+            if is_tracing:
+                log_detail(f"    x 数据停更: 最新 {latest_date}, 距基准日 {_stale_days(latest_date, base_dt)} 天")
+            continue
+
+        if not (latest_price < prev_price):
+            stat["not_down"] += 1
+            if is_tracing:
+                log_detail(f"    x T日未下跌 ({latest_price:.4f} >= {prev_price:.4f})")
+            continue
+
+        max_date, max_price = max(rows, key=lambda x: x[1])
+        if max_price is None or max_price <= 0:
+            stat["no_data"] += 1
+            continue
+
+        drop_pct = 1 - latest_price / max_price
+        group = classify_low_rule_tier(drop_pct)
+        hit = group is not None
+
+        if is_tracing:
+            log_detail(f"    - 今日下跌: [{prev_date}] {prev_price:.4f} -> [{latest_date}] {latest_price:.4f}")
+            log_detail(f"    - 区间最高: [{max_date}] {max_price:.4f} | 回撤 {drop_pct:.2%} "
+                       f"(阈值 > {drop_threshold:.2%}) = {hit}")
+            log_detail(f"    - 档位: {group or '未达标'}")
+
+        if not hit:
+            stat["drop_not_enough"] += 1
+            continue
+
+        results.append(symbol)
+        detail_map[symbol] = {
+            "max_date": max_date, "max_price": max_price,
+            "latest_date": latest_date, "latest_price": latest_price,
+            "drop_pct": drop_pct,
+            "group": group,
+        }
+        stat["hit"] += 1
+        if is_tracing:
+            log_detail(f"    ✅ [选中] 今日下跌 + 半年回撤 {drop_pct:.2%} > {drop_threshold:.2%}")
+
+    conn.close()
+    results = sorted(set(results))
+
+    log_detail(f"\n--- ETF_low 规则统计 ---")
+    log_detail(f"  扫描: {stat['total']} | 无数据: {stat['no_data']} | 停更: {stat['stale']} | "
+               f"T日未跌: {stat['not_down']} | 回撤不足: {stat['drop_not_enough']} | ✅ 命中: {stat['hit']}")
+    for sym in sorted(results, key=lambda s: detail_map[s]["drop_pct"], reverse=True):
+        d = detail_map[sym]
+        log_detail(f"  {sym:<8} 回撤 {d['drop_pct']:>7.2%} | 高点 [{d['max_date']}] {d['max_price']:.4f} "
+                   f"-> 最新 [{d['latest_date']}] {d['latest_price']:.4f}")
+    log_detail(f"\nETF_low 规则筛选完成，共命中 {len(results)} 个 ETF: {results}")
+    return results, detail_map
+
+
+def update_panel_etf_low_rule(json_path, symbols, notes, log_detail, group_name="ETF_low"):
+    """只写入 ETF_low 与 ETF_low_backup 两个分组, 不影响其它分组。"""
+    data, ok = _load_json_safe(json_path, log_detail)
+    if not ok:
+        log_detail(f"⛔ Panel 文件解析失败, 本次不写入 {group_name}。")
+        return
+
+    group = {}
+    for sym in sorted(symbols):
+        val = notes.get(sym, "")
+        group[sym] = "" if val == sym else val
+
+    data[group_name] = group
+    data[f"{group_name}_backup"] = dict(group)
+
+    try:
+        _atomic_write_json(json_path, data)
+        log_detail(f"Panel 文件更新完成（{group_name} 分组）。")
+    except Exception as e:
+        log_detail(f"错误: 写入 Panel JSON 文件失败: {e}")
+
 # --- 策略2 附加【新增】: ETF_Volume_low "追" ---
 def process_etf_volume_low_chase(db_path, base_date, history_json_path, exclude_symbols,
                                  symbol_to_trace, log_detail):
@@ -1233,6 +1390,31 @@ def run_etf_volume_logic(log_detail):
 
     etf_high_notes = build_notes(final_etf_high, chase=chase_set)
     etf_low_notes = build_notes(final_etf_low, etf_low_jia_set, deep_drop_set, chase=low_chase_set)
+    
+    # ===== ETF_low 规则 (独立分组) =====
+    final_etf_low_rule, low_rule_detail = process_etf_low_rule(
+        DB_FILE, base_date_str, SYMBOL_TO_TRACE, log_detail
+    )
+    low_rule_jia_set = get_etf_yearly_turnover_top_symbols(
+        DB_FILE, final_etf_low_rule, base_date_str, log_detail,
+        CONFIG.get("ETF_COND_LOW_YEARLY_TURNOVER_LOOKBACK_MONTHS", 12),
+        CONFIG.get("ETF_COND_LOW_YEARLY_TURNOVER_RANK_THRESHOLD", 3),
+        SYMBOL_TO_TRACE
+    )
+    etf_low_rule_notes = build_notes(final_etf_low_rule, low_rule_jia_set)
+
+    # 按分组拆分 (顺序: 低 -> 中 -> 高)
+    low_rule_group_names = [
+        CONFIG.get("ETF_LOW_RULE_GROUP", "ETF_low"),
+        CONFIG.get("ETF_LOWER_RULE_GROUP", "ETF_lower"),
+        CONFIG.get("ETF_LOWEST_RULE_GROUP", "ETF_lowest"),
+    ]
+    low_rule_syms_by_group = {g: [] for g in low_rule_group_names}
+    for sym in final_etf_low_rule:
+        low_rule_syms_by_group[low_rule_detail[sym]["group"]].append(sym)
+
+    for g in low_rule_group_names:
+        log_detail(f"  {g}: {len(low_rule_syms_by_group[g])} 个 -> {sorted(low_rule_syms_by_group[g])}")
 
     if SYMBOL_TO_TRACE:
         log_detail(f"\n{'='*60}")
@@ -1258,6 +1440,12 @@ def run_etf_volume_logic(log_detail):
         log_detail(f"  high 备注: {etf_high_notes.get(SYMBOL_TO_TRACE, '(未命中)')}")
         log_detail(f"  low  备注: {etf_low_notes.get(SYMBOL_TO_TRACE, '(未命中)')}")
         log_detail(f"{'='*60}")
+        log_detail(f"  ETF_low 规则 (今日下跌+半年回撤>11.3%): {'✅' if SYMBOL_TO_TRACE in final_etf_low_rule else '❌'}")
+        log_detail(f"        └─ 档位: {low_rule_detail[SYMBOL_TO_TRACE]['group']}")
+        if SYMBOL_TO_TRACE in low_rule_detail:
+            d = low_rule_detail[SYMBOL_TO_TRACE]
+            log_detail(f"        └─ 高点[{d['max_date']}] {d['max_price']:.4f} -> "
+                    f"最新[{d['latest_date']}] {d['latest_price']:.4f}, 回撤 {d['drop_pct']:.2%}")
 
     if TARGET_DATE:
         log_detail("\n" + "="*60)
@@ -1273,18 +1461,28 @@ def run_etf_volume_logic(log_detail):
                    f"{len(deep_drop_set)} 个 -> {sorted(deep_drop_set)}")
         log_detail(f"📊 Panel high 备注预览: {sorted(etf_high_notes.values())}")
         log_detail(f"📊 Panel low  备注预览: {sorted(etf_low_notes.values())}")
+        log_detail(f"📊 ETF_low 规则命中: {len(final_etf_low_rule)} 个 -> {final_etf_low_rule}")
+        for g in low_rule_group_names:
+            log_detail(f"   └─ {g}: {len(low_rule_syms_by_group[g])} 个 -> {sorted(low_rule_syms_by_group[g])}")
         log_detail("="*60)
         return
 
     log_detail(f"\n正在写入 Panel 文件...")
     update_panel_etf(PANEL_JSON_FILE, final_etf_high, etf_high_notes,
                      final_etf_low, etf_low_notes, log_detail)
+    for g in low_rule_group_names:
+        update_panel_etf_low_rule(PANEL_JSON_FILE, low_rule_syms_by_group[g],
+                                  etf_low_rule_notes, log_detail, group_name=g)
 
     log_detail(f"\n正在更新 History 文件...")
     history_high = sorted(list(etf_high_notes.values()))
     history_low = sorted(list(etf_low_notes.values()))
     update_earning_history_json(EARNING_HISTORY_JSON_FILE, "ETF_Volume_high", history_high, log_detail, base_date_str)
     update_earning_history_json(EARNING_HISTORY_JSON_FILE, "ETF_Volume_low", history_low, log_detail, base_date_str)
+    for g in low_rule_group_names:
+        notes_for_group = sorted(etf_low_rule_notes[s] for s in low_rule_syms_by_group[g])
+        update_earning_history_json(EARNING_HISTORY_JSON_FILE, g,
+                                    notes_for_group, log_detail, base_date_str)
 
     log_detail("程序运行结束。")
 

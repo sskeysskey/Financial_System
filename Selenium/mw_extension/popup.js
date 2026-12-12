@@ -22,11 +22,14 @@ async function refresh() {
     b.textContent = h.finished ? '● 已结束' : (h.connected ? '● 运行中' : '● 等待开始');
     b.className = 'ok';
   } else { b.textContent = '● 未运行'; b.className = 'bad'; }
-  const { mwRun } = await chrome.storage.session.get('mwRun');
+  const { mwRun, mwRunner } = await chrome.storage.session.get(['mwRun', 'mwRunner']);
   if (mwRun && mwRun.summary) {
     const s = mwRun.summary;
+    const hbAge = mwRun.running && mwRun.hb ? Math.round((Date.now() - mwRun.hb) / 1000) : null;
     $('run').textContent = `${mwRun.running ? '运行中' : '已停止'}：${s.done}/${s.total}，成功 ${s.success}，失败 ${s.failed}`
-      + (mwRun.status ? ` ｜ ${mwRun.status}` : '');
+      + (mwRun.status ? ` ｜ ${mwRun.status}` : '')
+      + (hbAge !== null && hbAge > 30 ? ` ｜ ⚠️ 心跳已中断 ${hbAge} 秒` : '')
+      + (mwRunner && mwRunner.restarts ? ` ｜ 控制台已自动重启 ${mwRunner.restarts} 次` : '');
   }
 }
 

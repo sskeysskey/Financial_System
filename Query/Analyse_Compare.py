@@ -677,6 +677,10 @@ NEWS_DIR = os.path.join(BASE_CODING_DIR, "News")
 
 BLACKLIST_GLOB = set(["YNDX"])
 
+# 是否把"未检索到符合条件的股票"之类的空结果写入 Today_error.txt
+# False: 只打印到控制台（不写日志）；True: 同时写入日志
+LOG_EMPTY_RESULT_TO_ERROR_FILE = False
+
 # --- 新低/新高扫描通用配置 ---
 # 新低逻辑负责的 panel 分组（每次运行会被清空后重写；panel 中其他分组不受影响）
 NEWLOW_TARGET_SECTORS = [
@@ -709,6 +713,13 @@ def log_and_print_error(error_message):
             error_file.write(formatted_error_message)
     except Exception as e:
         print(f"写入错误日志失败: {e}")
+
+def log_empty_result(message):
+    """空结果提示：根据开关决定是否写入错误日志"""
+    if LOG_EMPTY_RESULT_TO_ERROR_FILE:
+        log_and_print_error(message)
+    else:
+        print(message)
 
 def atomic_write_json(path, data):
     """先写临时文件再原子替换，防止中途崩溃把 JSON 写坏"""
@@ -1107,7 +1118,7 @@ def run_logic_500(blacklist_newlow, stock_splits_symbols):
         updates_color = parse_output_color_500("\n".join(output))
         update_color_json_500(COLORS_JSON_PATH_ANALYSE, updates_color)
     else:
-        log_and_print_error("[500] 未检索到符合条件的股票。")
+        log_empty_result("[500] 未检索到符合条件的股票。")
     return output
 
 # 3. Analyse 50 (Yearly & Highs)
@@ -1255,7 +1266,7 @@ def run_logic_50(blacklist_newlow, stock_splits_symbols):
         updates_color = parse_output_color_50("\n".join(output))
         update_color_json_50(COLORS_JSON_PATH_ANALYSE, updates_color)
     else:
-        log_and_print_error("[50] 未检索到符合条件的股票 (Lows)。")
+        log_empty_result("[50] 未检索到符合条件的股票 (Lows)。")
 
     # 新高：每次都重写输出文件（无结果则写空），避免残留旧数据
     processed = []

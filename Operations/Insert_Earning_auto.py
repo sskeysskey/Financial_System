@@ -418,6 +418,7 @@ class SymbolButton(QPushButton):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
+        self.write_log = []  # 本次运行中实际写入数据库的记录
         self.setWindowTitle("Earnings 百分比处理")
 
         # 导航变量
@@ -850,6 +851,11 @@ class MainWindow(QMainWindow):
         table.setCellWidget(insert_row, 0, lbl)
         table.setRowHeight(insert_row, 45)
 
+    def _record_write(self, action, dt, symbol, pct, reason):
+        """记录一次实际写库操作，输出到终端"""
+        self.write_log.append((action, dt, symbol, pct))
+        print(f"[{datetime.now():%H:%M:%S}] {action} | 日期={dt} | {symbol} | {pct}% | {reason}", flush=True)
+        
     def _get_price(self, table, dt, sym):
         self.cur.execute(f"SELECT price FROM `{table}` WHERE date=? AND name=?", (dt, sym))
         r = self.cur.fetchone()
@@ -865,6 +871,8 @@ class MainWindow(QMainWindow):
         if not self.cur.fetchone():
             self.cur.execute("INSERT INTO Earning (date, name, price) VALUES (?, ?, ?)", (self.date1, symbol, pct))
             self.conn.commit()
+            self._record_write("写入", self.date1, symbol, pct,
+                            "上一交易日 BMO 财报，自动写入")
         btn.setText("已写入")
         btn.setEnabled(False)
 
@@ -947,6 +955,8 @@ class MainWindow(QMainWindow):
                     self.cur.execute("INSERT INTO Earning (date, name, price) VALUES (?, ?, ?)", (self.date1, symbol, pct_new))
                     self.conn.commit()
                     old_date, auto = self.date1, True
+                    self._record_write("写入", self.date1, symbol, pct_new,
+                                    f"{self.date2} 发布，回溯窗口内无历史记录，自动补写")
                 else:
                     # 记录存在但 price 无效：允许用户替换
                     old_date, auto = rowr["date"], False
@@ -1084,6 +1094,7 @@ if __name__ == "__main__":
     if "--headless" in sys.argv:
         # 无界面模式：构造 MainWindow 即完成所有自动写入，然后直接退出
         w = MainWindow()
+        print(f"headless 运行结束，本次共写入 {len(w.write_log)} 条", flush=True)
         w.conn.close()
         sys.exit(0)
 

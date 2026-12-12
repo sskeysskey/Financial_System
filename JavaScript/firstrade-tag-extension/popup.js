@@ -835,3 +835,15 @@ $('wlGroupDeleteBtn').addEventListener('click', () => {
   disarm();
   runOp('wl_group_op', { action: 'FT_WL_GROUP_OP', op: 'delete', name }, { restore: false });
 });
+/* ---------- ⑦ 自动登录凭据（Ctrl+3） ---------- */
+const setAuto = mkSetter($('autoMsg'), '#065f46');
+chrome.storage.local.get(['ftAutoUser', 'ftAutoPass'], (r) => {
+  $('autoUser').value = r.ftAutoUser || '';
+  $('autoPass').value = r.ftAutoPass || '';
+});
+$('autoSaveBtn').addEventListener('click', () => {
+  const u = $('autoUser').value.trim(), p = $('autoPass').value;
+  if (!u || !p) { setAuto('账号和密码都要填', true); return; }
+  chrome.storage.local.set({ ftAutoUser: u, ftAutoPass: p }, () =>
+    setAuto('✅ 已保存。按 Ctrl+3 时才会使用；清空两个框再保存即可删除。'));
+});

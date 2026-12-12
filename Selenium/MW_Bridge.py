@@ -8,6 +8,12 @@ MW_Bridge.py —— MarketWatch 抓取「浏览器扩展版」的本地桥接程
   Chrome 扩展 MW Daily Helper = 手脚：在你自用的 Chrome 中打开真实页面、解析、回传
   业务规则全部复用 MW_Today.py（作为库 import，MW_Today.py 本身不需要修改）
 
+韧性（多层自愈）：
+  1. 扩展控制台：所有 chrome.* 调用带超时；抓取页被冻结/卡死时先切前台唤醒，再重建抓取窗口
+  2. 扩展后台看门狗：控制台心跳中断（冻结/崩溃/误关）时自动重启控制台并续抓
+  3. 本程序：超过 HEARTBEAT_TIMEOUT 无心跳 → 强制重启控制台（每次失联最多 RECOVERY_ATTEMPTS 次）
+  4. 流水线：退出码 3 时整体重启本程序（见 run_mw_yf_pipeline.sh）
+
 用法:
     python3 MW_Bridge.py                     # 单独运行：自动唤起 Chrome 扩展开始抓取
     python3 MW_Bridge.py --no-open           # 不自动唤起，在扩展弹窗中点「开始」
@@ -22,6 +28,7 @@ MW_Bridge.py —— MarketWatch 抓取「浏览器扩展版」的本地桥接程
 """
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import random
@@ -44,14 +51,18 @@ import MW_Today as core  # noqa: E402  复用全部业务逻辑
 log = core.tqdm.write
 
 # ================= 配置 =================
-PROTOCOL_VERSION = 1
+PROTOCOL_VERSION = 2
 BRIDGE_HOST = "127.0.0.1"
 BRIDGE_PORT = int(os.environ.get("MW_BRIDGE_PORT", "8765"))
 PORT_FALLBACK_TRIES = 10                 # 端口被占用时依次尝试 8765~8774
 HELLO_TIMEOUT = 120                      # 自动唤起后等待扩展连接的时长
 HELLO_TIMEOUT_NO_OPEN = 1800             # --no-open 时等待用户点击「开始」的时长
 HELLO_REOPEN_AFTER = 40                  # 超过此时长仍未连接则再唤起一次
-HEARTBEAT_TIMEOUT = core.CAPTCHA_MANUAL_WAIT + 150   # 扩展无任何请求超过此时长视为失联
+HEARTBEAT_TIMEOUT = 120                  # 控制台每 10 秒心跳一次；超过此时长无任何请求视为失联
+                                         # （扩展自身的看门狗约 75~105 秒先行自愈，这里是第二道保险）
+RECOVERY_ATTEMPTS = 3                    # 每次失联最多强制重启控制台的次数
+RECOVERY_WAIT = 100                      # 每次强制重启后等待控制台恢复心跳的时长
+MAX_RECOVERIES_PER_RUN = 9               # 单轮累计强制重启上限（防止无限折腾）
 WAIT_CHUNK_SECONDS = 30                  # 冷却期间扩展每隔多久来问一次
 NAV_WAIT_SECONDS = 20                    # 单页等待数据的超时（真实浏览器加载广告较多，比原来略宽松）
 DONE_LINGER_SECONDS = 10                 # 结束后等待扩展取走 done 指令的时长
@@ -183,6 +194,8 @@ class Job:
         self.done_event = threading.Event()
         self.started_at = None
         self.processed = 0
+        self.hello_count = 0      # 控制台连接次数（>1 表示发生过重连）
+        self.recoveries = 0       # 本程序主动强制重启控制台的次数
 
     # ---------- 工具 ----------
     def _cur(self):
@@ -248,11 +261,13 @@ class Job:
             first = self.session is None
             self.session = secrets.token_hex(8)
             self.last_seen = time.time()
+            self.hello_count += 1
             if first:
                 self.started_at = time.time()
                 log(f"🔌 Chrome 扩展已连接（v{data.get('version')}），开始抓取")
             else:
-                log("🔌 扩展重新连接（新的控制台会话），从当前进度继续")
+                extra = f"，将重新下发 [{self.pending['symbol']}]" if self.pending else ""
+                log(f"🔌 扩展控制台重新连接（第 {self.hello_count - 1} 次重连），从当前进度继续{extra}")
             self.hello_event.set()
             return {"ok": True, "session": self.session, "total": self.total,
                     "last_valid_date": self.lvd, "unattended": core.UNATTENDED,
@@ -276,7 +291,7 @@ class Job:
                 self.in_cooldown = False
                 log("   ▶️ 冷却结束，继续抓取")
             if self.pending:     # 控制台重连等情况：重新下发同一任务
-                return dict(self.pending, delay_ms=0, summary=self.brief())
+                return dict(self.pending, delay_ms=0, reissued=True, summary=self.brief())
 
             while self.ti < self.total and not self.tasks[self.ti]["cands"]:
                 t = self.tasks[self.ti]
@@ -372,6 +387,9 @@ class Job:
         with self.lock:
             if self._session_ok(data):
                 self.last_seen = time.time()
+                return {"ok": True}
+            if self.session is not None and data.get("session"):
+                return {"ok": False, "action": "superseded"}   # 旧控制台被解冻后据此自行退出
             return {"ok": True}
 
     def stop(self, data):
@@ -517,6 +535,8 @@ class Job:
         if self.processed and self.started_at:
             el = time.time() - self.started_at
             log(f"⏱️ 总耗时 {el:.1f}s，平均 {el / self.processed:.2f} 秒/个（含间隔、休息与冷却）")
+        if self.hello_count > 1 or self.recoveries:
+            log(f"🔁 本轮控制台重连 {max(0, self.hello_count - 1)} 次（其中桥接主动强制重启 {self.recoveries} 次）")
         if self.hard_blocks:
             log(f"🧊 本轮共触发访问受限 {self.hard_blocks} 次（若频繁出现，请调大 MW_Today.NAV_DELAY_RANGE）")
         for key, label in (("failed", "失败"), ("not_found", "未找到"), ("skipped", "跳过")):
@@ -531,6 +551,7 @@ class Job:
 # ================= HTTP 服务 =================
 START_PAGE = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="mw-bridge-token" content="{token}"><meta name="mw-bridge-auto" content="{auto}">
+<meta name="mw-bridge-force" content="{force}">
 <title>MW Bridge</title></head>
 <body style="font:14px -apple-system,sans-serif;margin:40px">
 <h3>MW Bridge 已启动（端口 {port}）</h3>
@@ -543,9 +564,10 @@ def build_handler(job, token):
     routes = {"/api/hello": job.hello, "/api/next": job.next, "/api/result": job.result,
               "/api/captcha": job.captcha, "/api/ping": job.ping, "/api/stop": job.stop,
               "/api/log": job.ext_log}
+    token_hash = hashlib.sha256(token.encode()).hexdigest()[:16]   # 供扩展看门狗识别"是不是同一轮"，不泄露令牌
 
     class Handler(BaseHTTPRequestHandler):
-        server_version = "MWBridge/1"
+        server_version = "MWBridge/2"
 
         def log_message(self, fmt, *args):
             pass
@@ -573,11 +595,12 @@ def build_handler(job, token):
             if u.path == "/health":
                 return self._json(200, {"ok": True, "app": "mw_bridge", "protocol": PROTOCOL_VERSION,
                                         "finished": job.finished, "connected": job.session is not None,
-                                        "summary": job.brief()})
+                                        "token_hash": token_hash, "summary": job.brief()})
             if u.path == "/start":
                 q = urllib.parse.parse_qs(u.query)
+                flag = lambda k: "1" if q.get(k, ["0"])[0] == "1" else "0"   # noqa: E731
                 html = START_PAGE.format(token=token, port=self.server.server_address[1],
-                                         auto="1" if q.get("auto", ["0"])[0] == "1" else "0")
+                                         auto=flag("auto"), force=flag("force"))
                 return self._send(200, html.encode("utf-8"), "text/html; charset=utf-8")
             if u.path == "/favicon.ico":
                 return self._send(204, b"", "image/x-icon")
@@ -697,6 +720,10 @@ def run(args):
     bg = not core.UNATTENDED
     log(f"🌉 桥接服务已启动: http://127.0.0.1:{port}")
 
+    def recover_url():
+        # force=1：要求扩展关闭旧控制台（即使它是同一令牌、只是被冻结了）并重新打开
+        return f"http://127.0.0.1:{port}/start?auto=1&force=1&n={secrets.token_hex(4)}"
+
     connected = False
     try:
         # ---- 等待扩展连接 ----
@@ -712,7 +739,7 @@ def run(args):
             el = time.time() - t0
             if not args.no_open and not reopened and el > HELLO_REOPEN_AFTER:
                 log("⏳ 扩展尚未响应，再唤起一次...")
-                open_in_chrome(start_url, background=bg)
+                open_in_chrome(recover_url(), background=bg)
                 reopened = True
             if el > timeout:
                 log("❌ Chrome 扩展未连接。请检查：1) chrome://extensions 中已加载并启用 MW Daily Helper；"
@@ -722,25 +749,35 @@ def run(args):
                 return job.stats, False
         connected = True
 
-        # ---- 运行中：心跳监控 ----
-        reopened_at = None
+        # ---- 运行中：心跳监控 + 自动恢复 ----
+        attempts = 0
+        last_reopen = 0.0
         while not job.done_event.wait(2):
             idle = time.time() - job.last_seen
             if idle <= HEARTBEAT_TIMEOUT:
-                reopened_at = None
+                if attempts:
+                    log("✅ 扩展控制台已恢复心跳，继续抓取")
+                    attempts = 0
                 continue
-            if reopened_at is None:
-                log(f"⚠️ 扩展已 {idle:.0f} 秒无响应（控制台页可能被关闭或被冻结），尝试重新唤起...")
-                open_in_chrome(start_url.replace("auto=0", "auto=1"), background=bg)
-                reopened_at = time.time()
-            elif time.time() - reopened_at > HELLO_TIMEOUT:
+            if attempts and time.time() - last_reopen < RECOVERY_WAIT:
+                continue
+            if attempts >= RECOVERY_ATTEMPTS or job.recoveries >= MAX_RECOVERIES_PER_RUN:
                 with job.lock:
-                    job._abort("Chrome 扩展长时间无响应")
+                    job._abort(f"Chrome 扩展长时间无响应（本次已强制重启控制台 {attempts} 次，"
+                               f"本轮累计 {job.recoveries} 次）")
                 connected = False
+                break
+            attempts += 1
+            job.recoveries += 1
+            log(f"⚠️ 扩展已 {idle:.0f} 秒无响应（控制台可能被冻结/崩溃/关闭），"
+                f"第 {attempts}/{RECOVERY_ATTEMPTS} 次强制重启控制台...")
+            open_in_chrome(recover_url(), background=bg)
+            last_reopen = time.time()
         # 等扩展取走 done 指令（以便它关闭抓取窗口）
-        t1 = time.time()
-        while not job.done_delivered and time.time() - t1 < DONE_LINGER_SECONDS:
-            time.sleep(0.3)
+        if connected:
+            t1 = time.time()
+            while not job.done_delivered and time.time() - t1 < DONE_LINGER_SECONDS:
+                time.sleep(0.3)
     finally:
         server.shutdown()
         server.server_close()

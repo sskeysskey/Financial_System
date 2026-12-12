@@ -40,6 +40,10 @@ JSON_LOCK_PATH = os.path.join(tempfile.gettempdir(), "Financial_System_Sectors_e
 SYMBOL_MAPPING_PATH = os.path.join(FINANCIAL_SYSTEM_DIR, "Modules", "Symbol_mapping.json") # 新增映射文件路径
 CHECK_YESTERDAY_SCRIPT_PATH = os.path.join(FINANCIAL_SYSTEM_DIR, "Query", "Check_yesterday.py")
 
+# ===== 分组跳过开关 =====
+SKIP_BONDS = True   # True: 跳过 Bonds 分组不抓取；False: 正常抓取
+SKIPPED_GROUPS = {"Bonds"} if SKIP_BONDS else set()
+
 # 浏览器与驱动路径 (跨平台适配)
 if platform.system() == 'Darwin':
     CHROME_BINARY_PATH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -408,11 +412,18 @@ def scrape_history():
         tqdm.write("⚠️ 无法计算最近有效开盘日，将使用网页原始日期。")
     tqdm.write(f"🪙 Crypto 目标日期（自然日前一天）为: {crypto_target_date}")
     
-    # 将字典展平为列表，方便使用 tqdm
+    # 将字典展平为列表，方便使用 tqdm（跳过开关关闭的分组）
     task_list = []
+    skipped_count = 0
     for group, symbols in tasks_dict.items():
+        if group in SKIPPED_GROUPS:
+            skipped_count += len(symbols)
+            continue
         for sym in symbols:
             task_list.append((sym, group))
+
+    if skipped_count:
+        tqdm.write(f"⏭️ 已根据开关跳过分组 {sorted(SKIPPED_GROUPS)}，共 {skipped_count} 个 Symbol。")
             
     if not task_list:
         tqdm.write("✅ JSON 文件中没有待抓取的 Symbol，任务结束。")
@@ -580,10 +591,17 @@ def scrape_history():
 
 def run_check_yesterday_if_empty():
     final_tasks = load_tasks_from_json(SECTORS_JSON_PATH)
-    if not isinstance(final_tasks, dict) or any(final_tasks.values()):
-        print("⚠️ Sectors_empty.json 中仍有未完成的任务（或读取失败），跳过执行 Check_yesterday.py。")
+    if not isinstance(final_tasks, dict):
+        print("⚠️ 读取 Sectors_empty.json 失败，跳过执行 Check_yesterday.py。")
         return
-    print("✅ Sectors_empty.json 已全部清空，开始执行 Check_yesterday.py...")
+
+    # 只关心未被跳过的分组
+    pending = {g: s for g, s in final_tasks.items() if g not in SKIPPED_GROUPS and s}
+    if pending:
+        print(f"⚠️ Sectors_empty.json 中仍有未完成的任务（分组: {list(pending.keys())}），跳过执行 Check_yesterday.py。")
+        return
+
+    print("✅ 需要抓取的分组已全部完成，开始执行 Check_yesterday.py...")
     try:
         r = subprocess.run([sys.executable, CHECK_YESTERDAY_SCRIPT_PATH, "--ignore_sectors", "--nopop"],
                            timeout=900)

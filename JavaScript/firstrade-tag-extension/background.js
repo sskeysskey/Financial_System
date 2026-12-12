@@ -536,6 +536,146 @@ async function runCombo(msg) {
   return result;
 }
 
+/* ============================================================================
+ * ★ v11：Ctrl+3 全自动（等待登录[含人工验证] → 一键全流程）
+ *   触发：bridge 里有 pending 任务 + 任一 Firstrade 页面加载（ft_auto.js 询问）
+ * ==========================================================================*/
+const AUTO_LOGIN_TIMEOUT = 15 * 60 * 1000;   // 等登录（含手动验证）最长 15 分钟
+const AUTO_BEAT_MS = 4000;
+const AUTO_KNOWN_PAGES = ['positions', 'orders', 'watchlist', 'history'];
+let autoRun = null;        // { id, tabId, state, detail, steps, loginTried, comboStart }
+let autoNegUntil = 0;
+
+async function autoPostState() {
+  if (!autoRun) return;
+  try {
+    await postJson('/auto_state', {
+      id: autoRun.id, state: autoRun.state, detail: autoRun.detail || '', steps: autoRun.steps || []
+    });
+  } catch (e) { }
+}
+function autoSet(state, detail) {
+  if (!autoRun) return Promise.resolve();
+  autoRun.state = state;
+  if (detail !== undefined) autoRun.detail = detail;
+  return autoPostState();
+}
+async function autoFinish(ok, detail, steps) {
+  if (!autoRun) return;
+  autoRun.state = ok ? 'done' : 'failed';
+  autoRun.detail = detail || '';
+  if (steps) autoRun.steps = steps;
+  try {
+    await postJson('/auto_state', {
+      id: autoRun.id, state: autoRun.state, detail: autoRun.detail, steps: autoRun.steps || [], ok: !!ok
+    });
+  } catch (e) { }
+  console.log(LOG, ok ? '✅ 自动流程完成' : '❌ 自动流程失败', detail);
+}
+
+/* 心跳：让 bridge/终端脚本看到进度；running 阶段把 combo 的进度带过去 */
+async function autoBeat() {
+  if (!autoRun) return;
+  if (autoRun.state === 'running' && autoRun.comboStart) {
+    try {
+      const { ftLastOp: op } = await chrome.storage.local.get(['ftLastOp']);
+      if (op && op.kind === 'combo_all' && op.ts >= autoRun.comboStart) {
+        if (op.state === 'running' && op.progress) autoRun.detail = op.progress;
+        autoRun.steps = (op.steps || (op.resp && op.resp.steps) || [])
+          .map(s => `${s.ok ? '✅' : '❌'} ${s.label}：${s.msg || ''}`);
+      }
+    } catch (e) { }
+  }
+  await autoPostState();
+}
+
+async function autoComboOpts() {
+  const s = await chrome.storage.local.get(['ftWlStrictSync', 'ftWlTargetGroup', 'ftWlKeepExtra', 'ftHistExtra']);
+  let tg = String(s.ftWlTargetGroup || '').trim();
+  if (!tg || tg.toUpperCase() === 'ALL') tg = DEFAULT_GROUP;
+  const h = parseInt(s.ftHistExtra, 10);
+  return {
+    strictSync: s.ftWlStrictSync !== false,
+    targetGroup: tg,
+    keepExtra: String(s.ftWlKeepExtra || '').split(/[,，;；\s]+/).map(x => x.trim()).filter(Boolean),
+    historyDays: Number.isFinite(h) ? Math.max(0, Math.min(10, h)) : 0
+  };
+}
+
+async function autoWaitLoggedIn() {
+  const t0 = Date.now();
+  let okSince = 0;
+  while (Date.now() - t0 < AUTO_LOGIN_TIMEOUT) {
+    let tab = null;
+    try { tab = autoRun.tabId ? await chrome.tabs.get(autoRun.tabId) : null; } catch (e) { tab = null; }
+    if (!tab) {                                   // 原标签页被关了 → 改盯最近用过的 Firstrade 标签页
+      tab = (await ftTabs()).sort(byRecent)[0] || null;
+      if (tab) autoRun.tabId = tab.id;
+    }
+    if (tab && tab.status === 'complete' && AUTO_KNOWN_PAGES.includes(pageOfUrl(tab.url || ''))) {
+      okSince = okSince || Date.now();
+      if (Date.now() - okSince > 1500) return { ok: true };
+    } else okSince = 0;
+    await sleep(800);
+  }
+  return { ok: false, error: `等待登录超时（${Math.round(AUTO_LOGIN_TIMEOUT / 60000)} 分钟），未进入 Firstrade 已登录页面` };
+}
+
+async function autoFlow() {
+  const lg = await autoWaitLoggedIn();
+  if (!lg.ok) return autoFinish(false, lg.error);
+  await autoSet('running', '已登录，准备启动一键全流程…');
+  await sleep(2000);
+  autoRun.comboStart = Date.now();
+  const opts = await autoComboOpts();
+  const r = await runCombo({ combo: 'combo_all', opts });
+  const steps = ((r.resp && r.resp.steps) || []).map(s => `${s.ok ? '✅' : '❌'} ${s.label}：${s.msg || ''}`);
+  return autoFinish(!!r.ok, r.ok ? '一键全流程全部完成' : (r.error || '部分步骤失败'), steps);
+}
+
+function startAutoRun() {
+  const hb = setInterval(autoBeat, AUTO_BEAT_MS);
+  const stop = keepAlive();
+  withAwake('auto', async () => {
+    try { await autoFlow(); }
+    catch (e) { await autoFinish(false, '自动流程异常：' + String((e && e.message) || e)); }
+  }).finally(() => { clearInterval(hb); stop(); autoRun = null; });
+}
+
+/* ft_auto.js 询问：有没有自动任务？（pending 则原子接管） */
+async function autoCheck(tabId) {
+  if (autoRun) return { active: true, id: autoRun.id };
+  if (Date.now() < autoNegUntil) return { active: false };
+  let st = null;
+  try { st = await jsonFetch(`${BRIDGE_BASE}/auto_status`, { method: 'GET' }); }
+  catch (e) { autoNegUntil = Date.now() + 5000; return { active: false }; }
+  if (autoRun) return { active: true, id: autoRun.id };
+  if (!st || st.state !== 'pending') { autoNegUntil = Date.now() + 3000; return { active: false }; }
+  let c = null;
+  try { c = await postJson('/auto_claim', { id: st.id }); } catch (e) { return { active: false }; }
+  if (autoRun) return { active: true, id: autoRun.id };     // 并发：被别的标签页先接管了
+  if (!c || !c.claimed) return { active: false };
+  autoRun = {
+    id: st.id, tabId: tabId || null, state: 'login', detail: '浏览器已接管，等待登录…',
+    steps: [], loginTried: false, comboStart: 0
+  };
+  console.log(LOG, '接管自动任务', st.id);
+  startAutoRun();
+  return { active: true, id: st.id };
+}
+
+/* ft_auto.js 申请登录凭据：整个任务只发放 1 次（防锁号） */
+async function autoLoginLease() {
+  if (!autoRun) return { ok: false, reason: 'inactive' };
+  const c = await chrome.storage.local.get(['ftAutoUser', 'ftAutoPass']);
+  if (!autoRun) return { ok: false, reason: 'inactive' };
+  if (autoRun.loginTried) return { ok: false, reason: 'tried' };
+  const user = String(c.ftAutoUser || '').trim(), pass = String(c.ftAutoPass || '');
+  if (!user || !pass) return { ok: false, reason: 'nocred' };
+  autoRun.loginTried = true;
+  return { ok: true, user, pass };
+}
+
 /* ==================== 桥接 API ==================== */
 async function syncPositions(positions, overwrite = false) {
   if (!positions || (!Object.keys(positions).length && !overwrite)) return { status: 'skip', reason: 'empty' };
@@ -660,6 +800,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     case 'FT_COMBO': return direct(withAwake('combo', () => runCombo(msg)));
     case 'FT_ENSURE_WATCHLIST_TAB':
       return done(openPageTab('watchlist', true).then(r => ({ tabId: r.tab.id, status: r.how })));
+    case 'FT_AUTO_CHECK': return direct(autoCheck(sender && sender.tab ? sender.tab.id : null));
+    case 'FT_AUTO_LOGIN_LEASE': return direct(autoLoginLease());
+    case 'FT_AUTO_REPORT':
+      if (autoRun && autoRun.state !== 'running') {
+        autoRun.state = msg.kind === 'manual' ? 'need_manual' : 'login';
+        autoRun.detail = String(msg.detail || '');
+        autoPostState();
+      }
+      sendResponse({ ok: true });
+      return;
     case 'FT_RESTORE_TAB':
       sendResponse({ ok: true });
       return;

@@ -413,6 +413,23 @@
   <div id="tradeMsg"></div>
 
   <hr>
+  <!-- ==================== ⑦ 自动登录（Ctrl+3） ==================== -->
+  <h1>⑦ 全自动登录 + 一键全流程（快捷键 Ctrl+3）</h1>
+  <p class="hint">仅在 Ctrl+3 任务进行时才会自动填写并<b>只提交 1 次</b>；出现图形/短信/邮件验证会停下等你。
+    凭据只存在本机 <code>chrome.storage.local</code>（不同步）。</p>
+  <div class="row">
+    <label for="autoUser">账号</label>
+    <input type="text" id="autoUser" autocomplete="off" style="flex:1;font-size:12px;padding:3px;">
+  </div>
+  <div class="row">
+    <label for="autoPass">密码</label>
+    <input type="password" id="autoPass" autocomplete="new-password" style="flex:1;font-size:12px;padding:3px;">
+  </div>
+  <button id="autoSaveBtn" class="primary">💾 保存登录凭据</button>
+  <div id="autoMsg" style="margin-top:8px;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-all;">
+  </div>
+
+  <hr>
   <!-- ==================== ⚙️ 自动抓取开关 ==================== -->
   <h1>⚙️ 自动抓取开关（各自独立，默认全关）</h1>
   <div class="row">

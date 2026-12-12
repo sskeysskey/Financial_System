@@ -125,8 +125,19 @@
             "option"
         ],
         "actionType": "runInTerminal",
-        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/python_code/OVideo/Crawl_sxkljc.py' open",
-        "message": "正在执行 Crawl_gdefud (open)..."
+        "target": "/bin/bash '/Users/yanzhang/Coding/Financial_System/Modules/Firstrade_auto_pipeline.sh'",
+        "message": "正在执行：Firstrade → 备份 → 服务器同步…"
+    },
+    {
+        "key": "two",
+        "modifiers": [
+            "control",
+            "option"
+        ],
+        "enabled": false,
+        "actionType": "runInTerminal",
+        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/Financial_System/Modules/Firstrade_auto.py'",
+        "message": "正在执行 Firstrade 自动登录 → 一键全流程…"
     },
     {
         "key": "two",
@@ -135,8 +146,8 @@
             "command"
         ],
         "actionType": "runInTerminal",
-        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/python_code/OVideo/Crawl_shangxidq.py' open",
-        "message": "正在执行 Crawl_shangxidq (open)..."
+        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/Financial_System/Modules/Firstrade_auto.py' --force",
+        "message": "强制重新执行 Firstrade 全自动流程…"
     },
     {
         "key": "two",
@@ -675,6 +686,16 @@
         "key": "o",
         "modifiers": [
             "control",
+            "shift"
+        ],
+        "actionType": "runInTerminal",
+        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/python_code/JavaScript/douban_grabber/change_cover.py'",
+        "message": "正在执行更换封面脚本…"
+    },
+    {
+        "key": "o",
+        "modifiers": [
+            "control",
             "command"
         ],
         "actionType": "runInTerminal",
@@ -762,21 +783,21 @@
     {
         "key": "s",
         "modifiers": [
+            "control"
+        ],
+        "actionType": "runPythonBackground",
+        "target": "/Users/yanzhang/Coding/Financial_System/Query/Check_Group.py",
+        "message": "正在打开check_group..."
+    },
+    {
+        "key": "s",
+        "modifiers": [
             "control",
             "option"
         ],
         "actionType": "launchApp",
         "target": "Notes",
         "message": "备忘录 (Notes) 已启动"
-    },
-    {
-        "key": "s",
-        "modifiers": [
-            "control"
-        ],
-        "actionType": "runPythonBackground",
-        "target": "/Users/yanzhang/Coding/Financial_System/Query/Check_Group.py",
-        "message": "正在打开check_group..."
     },
     {
         "key": "s",
