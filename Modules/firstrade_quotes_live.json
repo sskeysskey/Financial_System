@@ -1,140 +1,69 @@
 {
  "_meta": {
-  "updated_at": 1796911619.435144,
-  "updated_at_str": "2026-12-10 22:06:59",
-  "count": 15
+  "updated_at": 1797515428.8811579,
+  "updated_at_str": "2026-12-17 21:50:28",
+  "count": 7
  },
  "quotes": {
-  "AVAV": {
-   "symbol": "AVAV",
-   "updated_at": 1796824256.304246,
-   "change_pct": "+14.34%",
-   "change_pct_num": 14.34,
-   "last": "119.65",
+  "LUNR": {
+   "symbol": "LUNR",
+   "updated_at": 1797432280.14891,
+   "change_pct": "-1.38%",
+   "change_pct_num": -1.377727,
+   "last": "8.59",
+   "source": "positions"
+  },
+  "ACN": {
+   "symbol": "ACN",
+   "updated_at": 1797515428.8811579,
+   "change_pct": "+1.59%",
+   "change_pct_num": 1.588954,
+   "last": "224.41",
    "source": "group",
    "group": "Earning"
   },
-  "BRZE": {
-   "symbol": "BRZE",
-   "updated_at": 1796824256.304246,
-   "change_pct": "-0.30%",
-   "change_pct_num": -0.3,
-   "last": "46.50",
+  "CTAS": {
+   "symbol": "CTAS",
+   "updated_at": 1797515428.8811579,
+   "change_pct": "+1.72%",
+   "change_pct_num": 1.723425,
+   "last": "221.34",
    "source": "group",
    "group": "Earning"
   },
-  "CASY": {
-   "symbol": "CASY",
-   "updated_at": 1796824256.304246,
-   "change_pct": "+0.35%",
-   "change_pct_num": 0.35,
-   "last": "723.00",
+  "FDS": {
+   "symbol": "FDS",
+   "updated_at": 1797515428.8811579,
+   "change_pct": "+4.51%",
+   "change_pct_num": 4.505537,
+   "last": "316.14",
    "source": "group",
    "group": "Earning"
   },
-  "CHWY": {
-   "symbol": "CHWY",
-   "updated_at": 1796824256.304246,
-   "change_pct": "+19.69%",
-   "change_pct_num": 19.69,
-   "last": "24.62",
+  "GIS": {
+   "symbol": "GIS",
+   "updated_at": 1797515428.8811579,
+   "change_pct": "+0.20%",
+   "change_pct_num": 0.198085,
+   "last": "30.35",
    "source": "group",
    "group": "Earning"
   },
-  "CPB": {
-   "symbol": "CPB",
-   "updated_at": 1796824256.304246,
-   "change_pct": "+3.11%",
-   "change_pct_num": 3.11,
-   "last": "23.52",
-   "source": "group",
-   "group": "Earning"
-  },
-  "LULU": {
-   "symbol": "LULU",
-   "updated_at": 1796824256.304246,
-   "change_pct": "-5.67%",
-   "change_pct_num": -5.67,
-   "last": "90.67",
-   "source": "group",
-   "group": "Earning"
-  },
-  "NAVN": {
-   "symbol": "NAVN",
-   "updated_at": 1796824256.304246,
-   "change_pct": "+14.19%",
-   "change_pct_num": 14.19,
-   "last": "32.83",
-   "source": "group",
-   "group": "Earning"
-  },
-  "SNPS": {
-   "symbol": "SNPS",
-   "updated_at": 1796824256.304246,
-   "change_pct": "+3.62%",
-   "change_pct_num": 3.62,
-   "last": "435.00",
+  "KMX": {
+   "symbol": "KMX",
+   "updated_at": 1797515428.8811579,
+   "change_pct": "+6.29%",
+   "change_pct_num": 6.292999,
+   "last": "52.53",
    "source": "group",
    "group": "Earning"
   },
   "LEN": {
    "symbol": "LEN",
-   "updated_at": 1796827253.2286358,
-   "change_pct": "+0.79%",
-   "change_pct_num": 0.786164,
-   "last": "76.92",
-   "source": "positions"
-  },
-  "MNST": {
-   "symbol": "MNST",
-   "updated_at": 1796827274.108133,
-   "change_pct": "+0.68%",
-   "change_pct_num": 0.683216,
-   "last": "44.21",
-   "source": "positions"
-  },
-  "ADBE": {
-   "symbol": "ADBE",
-   "updated_at": 1796911619.435144,
-   "change_pct": "-6.31%",
-   "change_pct_num": -6.307112,
-   "last": "194.97",
-   "source": "group",
-   "group": "Earning"
-  },
-  "AVGO": {
-   "symbol": "AVGO",
-   "updated_at": 1796911619.435144,
-   "change_pct": "+1.65%",
-   "change_pct_num": 1.653128,
-   "last": "321.60",
-   "source": "group",
-   "group": "Earning"
-  },
-  "BIRK": {
-   "symbol": "BIRK",
-   "updated_at": 1796911619.435144,
-   "change_pct": "-14.77%",
-   "change_pct_num": -14.769231,
-   "last": "27.70",
-   "source": "group",
-   "group": "Earning"
-  },
-  "CIEN": {
-   "symbol": "CIEN",
-   "updated_at": 1796911619.435144,
-   "change_pct": "-5.78%",
-   "change_pct_num": -5.778619,
-   "last": "248.98",
-   "source": "group",
-   "group": "Earning"
-  },
-  "MTN": {
-   "symbol": "MTN",
-   "updated_at": 1796911619.435144,
-   "change_pct": "-1.35%",
-   "change_pct_num": -1.348888,
-   "last": "135.30",
+   "updated_at": 1797515428.8811579,
+   "change_pct": "-7.36%",
+   "change_pct_num": -7.364507,
+   "last": "64.78",
    "source": "group",
    "group": "Earning"
   }

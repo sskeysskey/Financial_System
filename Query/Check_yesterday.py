@@ -42,7 +42,9 @@ FILTER_LIST = {
 VOLUME_CHECK_TABLE = "Indices"
 
 # volume 为空或为 0 时，不写入 empty 的豁免项目（仅对 volume 检查生效）
-VOLUME_EXEMPT_NAMES = {"VIX", "UK100", "Russell"}
+VOLUME_EXEMPT_NAMES = {"VIX", "UK100", "Russell", "HANGSENG", "Nikkei",
+                       "India", "Singapore", "NASDAQ", "EURO50", "panEURO100",
+                       "Brazil", "S&P500", "Korea", "DowJones"}
 
 
 # ================= 提示（不阻塞自动化） =================

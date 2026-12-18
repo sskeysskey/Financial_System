@@ -1,41 +1,65 @@
 {
  "_meta": {
-  "updated_at": 1796961528.581481,
-  "updated_at_str": "2026-12-11 11:58:48",
-  "count": 3,
+  "updated_at": 1797478237.711755,
+  "updated_at_str": "2026-12-17 11:30:37",
+  "count": 6,
   "mode": "overwrite",
   "group": "Earning",
   "groups": {
    "Earning": {
-    "updated_at": 1796961528.581481,
-    "count": 3
+    "updated_at": 1797478237.711755,
+    "count": 6
    }
   }
  },
  "quotes": {
-  "COST": {
-   "symbol": "COST",
-   "change_pct": "-1.02%",
-   "change_pct_num": -1.021965,
-   "last": "1,070.20",
+  "ACN": {
+   "symbol": "ACN",
+   "change_pct": "-2.58%",
+   "change_pct_num": -2.581438,
+   "last": "221.90",
    "group": "Earning",
-   "updated_at": 1796961528.581481
+   "updated_at": 1797478237.711755
   },
-  "PL": {
-   "symbol": "PL",
-   "change_pct": "-12.35%",
-   "change_pct_num": -12.351946,
-   "last": "10.36",
+  "CTAS": {
+   "symbol": "CTAS",
+   "change_pct": "+0.68%",
+   "change_pct_num": 0.67889,
+   "last": "218.00",
    "group": "Earning",
-   "updated_at": 1796961528.581481
+   "updated_at": 1797478237.711755
   },
-  "RH": {
-   "symbol": "RH",
-   "change_pct": "-16.56%",
-   "change_pct_num": -16.56469,
-   "last": "75.00",
+  "FDS": {
+   "symbol": "FDS",
+   "change_pct": "+3.67%",
+   "change_pct_num": 3.666072,
+   "last": "302.00",
    "group": "Earning",
-   "updated_at": 1796961528.581481
+   "updated_at": 1797478237.711755
+  },
+  "GIS": {
+   "symbol": "GIS",
+   "change_pct": "-0.91%",
+   "change_pct_num": -0.912647,
+   "last": "30.40",
+   "group": "Earning",
+   "updated_at": 1797478237.711755
+  },
+  "KMX": {
+   "symbol": "KMX",
+   "change_pct": "+2.81%",
+   "change_pct_num": 2.809573,
+   "last": "49.40",
+   "group": "Earning",
+   "updated_at": 1797478237.711755
+  },
+  "LEN": {
+   "symbol": "LEN",
+   "change_pct": "-9.25%",
+   "change_pct_num": -9.24993,
+   "last": "64.85",
+   "group": "Earning",
+   "updated_at": 1797478237.711755
   }
  }
 }

@@ -72,6 +72,46 @@ def mark_done(state, stage):
 
 
 # ================= 通用工具 =================
+def activate_terminal_app():
+    """流水线结束后把 Terminal 拉回前台，并尽量选中运行时所在的标签页"""
+    if sys.platform != "darwin":
+        return
+
+    # 找到当前进程所在的终端 tty（在 Terminal 里直接运行时可用）
+    tty = ""
+    for stream in (sys.stdout, sys.stdin, sys.stderr):
+        try:
+            if stream.isatty():
+                tty = os.ttyname(stream.fileno())
+                break
+        except Exception:
+            pass
+
+    if tty:
+        script = f'''
+tell application "Terminal"
+    activate
+    repeat with w in windows
+        repeat with t in tabs of w
+            if tty of t is "{tty}" then
+                set selected tab of w to t
+                set index of w to 1
+                return
+            end if
+        end repeat
+    end repeat
+end tell
+'''
+    else:
+        # 无 tty（如快捷键、launchd 触发）时只激活 Terminal 应用
+        script = 'tell application "Terminal" to activate'
+
+    try:
+        subprocess.run(["osascript", "-e", script],
+                       check=False, capture_output=True, timeout=5)
+    except Exception as e:
+        print(f"激活终端失败: {e}")
+
 def py(script, *args):
     """拼出用当前解释器运行 Python 脚本的命令"""
     return [PYTHON, script, *args]
@@ -209,9 +249,7 @@ def acquire_lock():
         sys.exit(1)
     return lock
 
-def main():
-    _lock = acquire_lock()  # 变量需保留引用，锁才会一直有效
-    args = parse_args()
+def _main(args):
     state = load_state()
 
     if args.reset:
@@ -236,6 +274,16 @@ def main():
             return  # 暂停或出错：停止整条流水线，下次从断点继续
 
     print("\n🎉 全部流程结束")
+
+def main():
+    args = parse_args()
+    _lock = acquire_lock()   # 锁必须在最外层获取，保持原有行为
+    try:
+        _main(args)
+    finally:
+        # 等待 YF 脚本关闭 Chrome 等后台动作完成，否则焦点可能被系统转到别的窗口
+        time.sleep(1)
+        activate_terminal_app()
 
 
 if __name__ == "__main__":

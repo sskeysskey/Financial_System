@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-18",
   "done": [
     "filter",
     "compare",
@@ -8,6 +8,7 @@
     "insert",
     "analyse_compare",
     "analyse_sh",
+    "firstrade",
     "backup",
     "sync"
   ]

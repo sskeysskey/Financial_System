@@ -44,6 +44,9 @@ CHECK_YESTERDAY_SCRIPT_PATH = os.path.join(FINANCIAL_SYSTEM_DIR, "Query", "Check
 SKIP_BONDS = True   # True: 跳过 Bonds 分组不抓取；False: 正常抓取
 SKIPPED_GROUPS = {"Bonds"} if SKIP_BONDS else set()
 
+# 临时开关：网页最新日期 < 预期日期 时，是否强制用最新一条数据并改写为预期日期
+FORCE_LATEST_AS_TARGET = True   # True: 临时写入；False: 恢复原来的跳过逻辑
+
 # 浏览器与驱动路径 (跨平台适配)
 if platform.system() == 'Darwin':
     CHROME_BINARY_PATH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -527,21 +530,22 @@ def scrape_history():
                                 
                         # 规则3：如果最新一条日期比计算日期小
                         else: # row0_date < last_valid_date
-                            # 【新增逻辑】检查第一条和第二条的日期是否相同
+                            # 检查第一条和第二条的日期是否相同
                             if row1_date == row0_date:
                                 tqdm.write(f"⚠️ [{symbol}] 网页最新日期 {row0_date} < 预期日期 {last_valid_date}，但存在两条相同日期数据，取第二条完整数据并修改日期写入。")
                                 row_list = list(data_rows[1])
                                 row_list[0] = last_valid_date  # 强行替换为正确的日期
                                 selected_row = tuple(row_list)
+                            elif FORCE_LATEST_AS_TARGET:
+                                # 临时逻辑：用第一条数据，但日期改为预期日期
+                                tqdm.write(f"⚠️ [{symbol}] 网页最新日期 {row0_date} < 预期日期 {last_valid_date}，临时使用最新数据并改写日期为 {last_valid_date} 写入。")
+                                row_list = list(data_rows[0])
+                                row_list[0] = last_valid_date
+                                selected_row = tuple(row_list)
                             else:
                                 tqdm.write(f"⚠️ [{symbol}] 网页最新日期 {row0_date} < 预期日期 {last_valid_date}，数据未更新，跳过。")
                                 skip_symbol = True
                                 break # 跳出重试循环，不再重试
-                            # else:
-                            #     tqdm.write(f"⚠️ [{symbol}] 网页最新日期 {row0_date} < 预期日期 {last_valid_date}，数据未更新，临时使用最新数据并修改日期为 {last_valid_date} 写入。")
-                            #     row_list = list(data_rows[0])
-                            #     row_list[0] = last_valid_date  # 强行替换为正确的日期
-                            #     selected_row = tuple(row_list)
                     else:
                         # 如果无法计算 last_valid_date，默认取第一条
                         selected_row = data_rows[0]

@@ -52,9 +52,7 @@
         "ORLY",
         "ROST",
         "CVNA",
-        "NKE",
-        "AZO",
-        "CMG"
+        "NKE"
     ],
     "Consumer_Defensive": [
         "WMT",
@@ -99,8 +97,7 @@
         "MPC",
         "OKE",
         "TRGP",
-        "LNG",
-        "OXY"
+        "LNG"
     ],
     "Financial_Services": [
         "JPM",
@@ -150,7 +147,6 @@
         "ALL",
         "MFC",
         "DB",
-        "TFC",
         "HOOD",
         "BAM",
         "NWG",
@@ -160,7 +156,8 @@
         "AJG",
         "CM",
         "BNY",
-        "NDAQ"
+        "NDAQ",
+        "TFC"
     ],
     "Healthcare": [
         "LLY",
@@ -199,6 +196,8 @@
         "BDX",
         "EW",
         "IDXX",
+        "HUM",
+        "A",
         "ONC"
     ],
     "Industrials": [
@@ -243,8 +242,7 @@
         "SPCX",
         "DAL",
         "HONA",
-        "BE",
-        "HEI"
+        "BE"
     ],
     "Real_Estate": [
         "PLD",
@@ -313,10 +311,9 @@
         "SKHY",
         "GRMN",
         "ANT",
-        "INFY",
         "LITE",
-        "COHR",
-        "KEYS"
+        "KEYS",
+        "COHR"
     ],
     "Utilities": [
         "NEE",

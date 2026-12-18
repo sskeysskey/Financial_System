@@ -92,6 +92,9 @@ EVENT_FILTER_ORDERED = sorted(EVENT_FILTER_BASES, key=len, reverse=True)
 RUN_TODAY = datetime.now().date()
 YAHOO_PROBE_URL = f"https://finance.yahoo.com/calendar/earnings?day={RUN_TODAY.strftime('%Y-%m-%d')}"
 
+# macOS 上用于激活的终端应用名（自带终端.app 即为 "Terminal"）
+TERMINAL_APP = "Terminal"
+
 # ================= 浏览器 / 网络配置 =================
 # cdp      : (默认) 启动"正常的有界面 Chrome"(独立 profile + 调试端口)，Selenium 附着上去操作；
 #            遇到同意页/人机验证/网络异常时提醒你在窗口里手动处理，恢复后自动继续
@@ -220,6 +223,47 @@ def mac_notify(title, message):
                        check=False, capture_output=True, timeout=5)
     except Exception:
         pass
+
+def activate_terminal(delay=1.0):
+    """macOS：把运行流水线的 Terminal 窗口（含对应标签页）拉到前台"""
+    if platform.system() != "Darwin":
+        return
+    time.sleep(delay)  # 等 Chrome 窗口创建完成，避免被它抢走焦点
+
+    # 找到本进程连接的终端 tty（在 Terminal 中直接运行时可用）
+    tty = ""
+    for stream in (sys.stdout, sys.stdin, sys.stderr):
+        try:
+            if stream.isatty():
+                tty = os.ttyname(stream.fileno())
+                break
+        except Exception:
+            pass
+
+    if tty:
+        script = f'''
+tell application "{TERMINAL_APP}"
+    activate
+    repeat with w in windows
+        repeat with t in tabs of w
+            if tty of t is "{tty}" then
+                set selected tab of w to t
+                set index of w to 1
+                return
+            end if
+        end repeat
+    end repeat
+end tell
+'''
+    else:
+        # 无 tty（如 launchd、快捷键后台触发）时只激活 Terminal 应用
+        script = f'tell application "{TERMINAL_APP}" to activate'
+
+    try:
+        subprocess.run(["osascript", "-e", script],
+                       check=False, capture_output=True, timeout=5)
+    except Exception as e:
+        tqdm.write(f"[终端] 激活失败: {e}")
 
 
 # ================= Part A: 按日期自动对账/归档 =================
@@ -607,8 +651,10 @@ class BrowserManager:
                 raise RuntimeError("调试端口未就绪")
             self.proc = proc
             launched_now = proc is not None
+            activate_terminal(delay=1.5)  # 新增：Chrome 弹出后把 Terminal 拉回前台
         else:
             tqdm.write(f"[浏览器] 检测到端口 {CDP_PORT} 上已有调试 Chrome，直接附着（结束时不会关闭它）")
+            activate_terminal(delay=0.5)  # 新增：附着已有 Chrome 时也拉回 Terminal
         cdp_ensure_page()
 
         options = Options()
