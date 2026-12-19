@@ -1,57 +1,16 @@
 {
  "_meta": {
-  "updated_at": 1797569374.352149,
-  "updated_at_str": "2026-12-18 12:49:34",
-  "count": 5,
+  "updated_at": 1797651728.514665,
+  "updated_at_str": "2026-12-19 11:42:08",
+  "count": 0,
   "mode": "overwrite",
   "group": "Earning",
   "groups": {
    "Earning": {
-    "updated_at": 1797569374.352149,
-    "count": 5
+    "updated_at": 1797651728.514665,
+    "count": 0
    }
   }
  },
- "quotes": {
-  "BB": {
-   "symbol": "BB",
-   "change_pct": "-2.53%",
-   "change_pct_num": -2.534965,
-   "last": "11.15",
-   "group": "Earning",
-   "updated_at": 1797569374.352149
-  },
-  "CCL": {
-   "symbol": "CCL",
-   "change_pct": "+2.16%",
-   "change_pct_num": 2.161785,
-   "last": "29.30",
-   "group": "Earning",
-   "updated_at": 1797569374.352149
-  },
-  "DRI": {
-   "symbol": "DRI",
-   "change_pct": "+3.22%",
-   "change_pct_num": 3.222334,
-   "last": "235.43",
-   "group": "Earning",
-   "updated_at": 1797569374.352149
-  },
-  "MU": {
-   "symbol": "MU",
-   "change_pct": "-0.32%",
-   "change_pct_num": -0.318038,
-   "last": "799.24",
-   "group": "Earning",
-   "updated_at": 1797569374.352149
-  },
-  "NKE": {
-   "symbol": "NKE",
-   "change_pct": "-0.74%",
-   "change_pct_num": -0.744269,
-   "last": "33.34",
-   "group": "Earning",
-   "updated_at": 1797569374.352149
-  }
- }
+ "quotes": {}
 }

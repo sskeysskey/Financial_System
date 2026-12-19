@@ -566,6 +566,26 @@
         "message": "正在执行 News (千问API起始, Force)..."
     },
     {
+        "key": "h",
+        "modifiers": [
+            "control",
+            "command"
+        ],
+        "actionType": "runOsascript",
+        "target": "/Users/yanzhang/Coding/ScriptEditor/News_AutoScroll_Then_Engine_API.scpt",
+        "message": "正在执行 AutoScroll → News(千问API优先) → txt2json → 同步..."
+    },
+    {
+        "key": "h",
+        "modifiers": [
+            "control",
+            "shift"
+        ],
+        "actionType": "runOsascript",
+        "target": "/Users/yanzhang/Coding/ScriptEditor/News_Scroll_Shift_Engine_API.scpt",
+        "message": "正在执行 Scroll Shift → News(千问API优先) → txt2json → 同步..."
+    },
+    {
         "key": "i",
         "modifiers": [
             "control"
@@ -596,6 +616,15 @@
     {
         "key": "k",
         "modifiers": [
+            "control"
+        ],
+        "actionType": "runInTerminal",
+        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/python_code/Downie_facebook_url.py'",
+        "message": "正在执行 Downie_facebook_url.py..."
+    },
+    {
+        "key": "k",
+        "modifiers": [
             "control",
             "option"
         ],
@@ -618,6 +647,7 @@
         "modifiers": [
             "control"
         ],
+        "enabled": false,
         "actionType": "runOsascript",
         "target": "/Users/yanzhang/Coding/ScriptEditor/Insert_PythonFile.scpt",
         "args": [

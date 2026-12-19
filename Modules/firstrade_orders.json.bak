@@ -1,8 +1,8 @@
 {
  "_meta": {
-  "updated_at": 1797478168.213829,
-  "updated_at_str": "2026-12-17 11:29:28",
-  "count": 1906,
+  "updated_at": 1797569292.1928651,
+  "updated_at_str": "2026-12-18 12:48:12",
+  "count": 1925,
   "mode": "append",
   "schema": "lean_v1"
  },
@@ -16694,6 +16694,177 @@
    "quantity": 10,
    "amount": 1257.2,
    "price": 125.72,
+   "st": "F"
+  },
+  "90185542-2586": {
+   "symbol": "WEC",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 9,
+   "amount": 1017.18,
+   "price": 113.02,
+   "st": "F"
+  },
+  "90185542-2585": {
+   "symbol": "AOS",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 17,
+   "amount": 1004.53,
+   "price": 59.09,
+   "st": "F"
+  },
+  "90185542-2584": {
+   "symbol": "AMRZ",
+   "side": "sell",
+   "date": "2026-12-17",
+   "quantity": 25,
+   "amount": 1062.25,
+   "price": 42.49,
+   "st": "F"
+  },
+  "90185542-2583": {
+   "symbol": "AAPL",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 3,
+   "amount": 979.71,
+   "price": 326.57,
+   "st": "F"
+  },
+  "90185542-2582": {
+   "symbol": "CNA",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 23,
+   "amount": 1022.35,
+   "price": 44.45,
+   "st": "F"
+  },
+  "90185542-2581": {
+   "symbol": "EWC",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 18,
+   "amount": 1002.6,
+   "price": 55.7,
+   "st": "F"
+  },
+  "90185542-2580": {
+   "symbol": "OZK",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 23,
+   "amount": 983.25,
+   "price": 42.75,
+   "st": "F"
+  },
+  "90185542-2579": {
+   "symbol": "SMG",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 20,
+   "amount": 1019.4,
+   "price": 50.97,
+   "st": "F"
+  },
+  "90185542-2578": {
+   "symbol": "SAIC",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 7,
+   "amount": 1018.15,
+   "price": 145.45,
+   "st": "F"
+  },
+  "90185542-2577": {
+   "symbol": "PM",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 6,
+   "amount": 1071.72,
+   "price": 178.62,
+   "st": "F"
+  },
+  "90185542-2576": {
+   "symbol": "IP",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 34,
+   "amount": 988.38,
+   "price": 29.07,
+   "st": "F"
+  },
+  "90185542-2575": {
+   "symbol": "EVRG",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 12,
+   "amount": 971.16,
+   "price": 80.93,
+   "st": "F"
+  },
+  "90185542-2574": {
+   "symbol": "EPAM",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 7,
+   "amount": 1031.38,
+   "price": 147.34,
+   "st": "F"
+  },
+  "90185542-2573": {
+   "symbol": "EMN",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 19,
+   "amount": 1022.77,
+   "price": 53.83,
+   "st": "F"
+  },
+  "90185542-2572": {
+   "symbol": "CL",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 11,
+   "amount": 1030.26,
+   "price": 93.66,
+   "st": "F"
+  },
+  "90185542-2571": {
+   "symbol": "CHD",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 9,
+   "amount": 988.83,
+   "price": 109.87,
+   "st": "F"
+  },
+  "90185542-2570": {
+   "symbol": "CF",
+   "side": "buy",
+   "date": "2026-12-17",
+   "quantity": 9,
+   "amount": 955.62,
+   "price": 106.18,
+   "st": "F"
+  },
+  "90185542-2569": {
+   "symbol": "EG",
+   "side": "sell",
+   "date": "2026-12-17",
+   "quantity": 2,
+   "amount": 764.42,
+   "price": 382.21,
+   "st": "F"
+  },
+  "90185542-2568": {
+   "symbol": "LEN",
+   "side": "sell",
+   "date": "2026-12-17",
+   "quantity": 13,
+   "amount": 838.63,
+   "price": 64.51,
    "st": "F"
   }
  }

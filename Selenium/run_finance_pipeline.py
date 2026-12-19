@@ -209,6 +209,15 @@ def stage_cmd(state, stage, cmd, label):
     mark_done(state, stage)
     return True
 
+_terminal_activated = False  # 标记本次运行是否已经激活过终端
+
+def stage_firstrade(state):
+    global _terminal_activated
+    ok = stage_cmd(state, "firstrade", [FIRSTRADE_PYTHON, FIRSTRADE_PY], "Firstrade_auto.py")
+    time.sleep(1)  # 等待 Firstrade 相关进程（如 Chrome）释放焦点
+    activate_terminal_app()
+    _terminal_activated = True
+    return ok
 
 STAGE_FUNCS = {
     "filter":   stage_filter,
@@ -221,8 +230,7 @@ STAGE_FUNCS = {
         st, "analyse_compare", py(ANALYSE_CMP_PY), "Analyse_Compare.py"),
     "analyse_sh": lambda st: stage_cmd(
         st, "analyse_sh", ["/bin/bash", RUN_ANALYSE_SH], "run_analyse.sh"),
-    "firstrade": lambda st: stage_cmd(
-        st, "firstrade", [FIRSTRADE_PYTHON, FIRSTRADE_PY], "Firstrade_auto.py"),
+    "firstrade": stage_firstrade,          # 改成这一行
     "backup": lambda st: stage_cmd(
         st, "backup", py(BACKUP_PY), "Backup_Syncing.py"),
     "sync": lambda st: stage_cmd(
@@ -281,9 +289,9 @@ def main():
     try:
         _main(args)
     finally:
-        # 等待 YF 脚本关闭 Chrome 等后台动作完成，否则焦点可能被系统转到别的窗口
-        time.sleep(1)
-        activate_terminal_app()
+        if not _terminal_activated:   # firstrade 已激活过则不再重复
+            time.sleep(1)
+            activate_terminal_app()
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 {
  "_meta": {
-  "updated_at": 1797515428.8811579,
-  "updated_at_str": "2026-12-17 21:50:28",
-  "count": 7
+  "updated_at": 1797572842.745749,
+  "updated_at_str": "2026-12-18 13:47:22",
+  "count": 8
  },
  "quotes": {
   "LUNR": {
@@ -66,6 +66,14 @@
    "last": "64.78",
    "source": "group",
    "group": "Earning"
+  },
+  "CAMT": {
+   "symbol": "CAMT",
+   "updated_at": 1797572842.745749,
+   "change_pct": "-2.64%",
+   "change_pct_num": -2.643172,
+   "last": "90.61",
+   "source": "positions"
   }
  }
 }

@@ -51,8 +51,7 @@
         "DASH",
         "ORLY",
         "ROST",
-        "CVNA",
-        "NKE"
+        "CVNA"
     ],
     "Consumer_Defensive": [
         "WMT",
@@ -97,7 +96,8 @@
         "MPC",
         "OKE",
         "TRGP",
-        "LNG"
+        "LNG",
+        "OXY"
     ],
     "Financial_Services": [
         "JPM",
@@ -323,6 +323,7 @@
         "CEG",
         "AEP",
         "D",
-        "SRE"
+        "SRE",
+        "XEL"
     ]
 }

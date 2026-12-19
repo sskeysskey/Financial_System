@@ -128,6 +128,12 @@ BL_SECTION_DEFAULTS = {
 # 从未配置过的新分组（例如新出现的共振7、ETF）默认不屏蔽
 BL_NEW_SECTION_DEFAULT = frozenset()
 
+# ---------- 「隐藏持仓」开关的适用范围 ----------
+# 共振组数 <= 此值：开关生效（隐藏持仓股）
+# 共振组数 >  此值：始终显示，不受开关影响
+# 例：改成 3 → 只有 3 组及以下受影响；改成 99 → 所有共振组都受影响；改成 0 → 所有共振组都不受影响
+HOLD_HIDE_RESONANCE_MAX = 4
+
 # ---------- 持仓分组排序配置 ----------
 HOLD_SORT_MODES = [('alpha', 'A-Z'), ('gainloss', '盈亏%'), ('cost', '成本')]
 HOLD_SORT_LABEL = dict(HOLD_SORT_MODES)
@@ -1416,9 +1422,19 @@ class GroupWindow(QMainWindow):
         self.section_hidden = defaultdict(int)   # 分组 → 黑名单隐藏数
         self.held_hidden = defaultdict(int)      # 分组 → 持仓隐藏数
 
+        def hold_filter_applies(key):
+            """转折、ETF 始终受开关影响；共振按组数判断"""
+            if key.startswith("reso:"):
+                try:
+                    return int(key.split(":", 1)[1]) <= HOLD_HIDE_RESONANCE_MAX
+                except ValueError:
+                    return True
+            return True
+
         def visible(sym, key):
-            # ★ 持仓过滤（优先于黑名单）
-            if self.hide_held and norm_symbol(sym) in self.held_set:
+            # ★ 持仓过滤（优先于黑名单；仅对适用范围内的分组生效）
+            if (self.hide_held and hold_filter_applies(key)
+                    and norm_symbol(sym) in self.held_set):
                 self.held_hidden[key] += 1
                 return False
             if not TB_OK:
@@ -1750,7 +1766,9 @@ class GroupWindow(QMainWindow):
         self.btn_hide_held.setChecked(self.hide_held)
         self.btn_hide_held.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.btn_hide_held.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.btn_hide_held.setToolTip("开：转折 / ETF / 共振 中不显示已在持仓里的股票（快捷键 H）")
+        self.btn_hide_held.setToolTip(
+            f"开：转折 / ETF / 共振≤{HOLD_HIDE_RESONANCE_MAX}组 中不显示已在持仓里的股票"
+            f"（共振>{HOLD_HIDE_RESONANCE_MAX}组始终显示）（快捷键 H）")
         self.btn_hide_held.toggled.connect(self.toggle_hide_held)
         self._sync_hide_held_button()
         bar.addWidget(self.btn_hide_held)
