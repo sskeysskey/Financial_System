@@ -17,8 +17,8 @@ BASE_PATH = USER_HOME
 # SYMBOL_TO_TRACE = "" 
 # TARGET_DATE = "" 
 
-SYMBOL_TO_TRACE = "HRL"
-TARGET_DATE = "2026-10-13"
+SYMBOL_TO_TRACE = "EOG"
+TARGET_DATE = "2026-12-16"
 
 PATHS = {
     "config_dir": os.path.join(BASE_CODING_DIR, 'Financial_System', 'Modules'),
@@ -60,7 +60,7 @@ CONFIG = {
     "COND8_EARNINGS_CHECK_DAYS": 2,      # [新增配置] 检查财报日的回溯天数 (填2则检查前2天: T-1, T-2)
     
     # ========== PE_Volume 回溯保留(窗口版)参数 ==========
-    "RETENTION_WINDOW_TRADING_DAYS": 15,          # 起点之后多少个交易日内可持续捞回
+    "RETENTION_WINDOW_TRADING_DAYS": 20,          # 起点之后多少个交易日内可持续捞回
     "RETENTION_ALLOW_UP_PERCENT": 0.0,            # "下跌"容忍的小幅上涨比例,0=严格下跌(收盘<昨收)
     "RETENTION_REQUIRE_CLOSE_BELOW_OPEN": False,  # True=还要求收盘<=开盘
     "RETENTION_REQUIRE_VALID_POOL": False,        # True=还要求当天在验证池(PE_Deep等)里
@@ -96,7 +96,7 @@ CONFIG = {
 
     # ========== 策略6 (PE_Hot 白名单/超大市值) 参数 ==========
     "PE_HOT_MIN_MARKET_CAP": 150000000000,         # 超大市值门槛 (默认 1500亿)
-    "PE_HOT_MIN_TURNOVER": 200000000,                   # PE_Hot 最新成交额门槛 (默认 2亿)
+    "PE_HOT_MIN_TURNOVER": 150000000,                   # PE_Hot 最新成交额门槛 (默认 1.5亿)
     "PE_HOT_CONTINUE_DOWN_TURNOVER_RATIO": 0.8,         # 前一日已在 PE_Hot 且今日继续下跌时, 门槛乘以该比例 (0.8 => 1.6亿)
 
     # ========== 动态白名单 参数 ==========
@@ -106,7 +106,7 @@ CONFIG = {
     # ========== [新增] PE_Volume 补捞机制 (今日在回调池但无任何 PE_Volume) ==========
     "VOL_BACKFILL_ENABLED": True,
     "VOL_BACKFILL_POOL_GROUPS": ["PE_valid", "PE_Deep", "PE_Deeper", "OverSell_W"],  # 需要的话可加 "PE_W"
-    "VOL_BACKFILL_WINDOW_TRADING_DAYS": 15,       # 往前追溯 T-1 ~ T-15
+    "VOL_BACKFILL_WINDOW_TRADING_DAYS": 20,       # 往前追溯 T-1 ~ T-15
     "VOL_BACKFILL_MIN_DROP_PERCENT": 0.035,       # 今日收盘较放量下跌日收盘低超过 3.5%
     "VOL_BACKFILL_DOWN_ALLOW_UP_PERCENT": 0.0,    # 放量日"下跌"容忍上涨比例, 0=严格下跌
     "VOL_BACKFILL_REQUIRE_CLOSE_BELOW_OPEN": False,  # 放量日是否还要求收盘<=开盘

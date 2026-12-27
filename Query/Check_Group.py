@@ -132,7 +132,7 @@ BL_NEW_SECTION_DEFAULT = frozenset()
 # 共振组数 <= 此值：开关生效（隐藏持仓股）
 # 共振组数 >  此值：始终显示，不受开关影响
 # 例：改成 3 → 只有 3 组及以下受影响；改成 99 → 所有共振组都受影响；改成 0 → 所有共振组都不受影响
-HOLD_HIDE_RESONANCE_MAX = 4
+HOLD_HIDE_RESONANCE_MAX = 3
 
 # ---------- 持仓分组排序配置 ----------
 HOLD_SORT_MODES = [('alpha', 'A-Z'), ('gainloss', '盈亏%'), ('cost', '成本')]

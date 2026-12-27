@@ -14,7 +14,7 @@
             "control",
             "option"
         ],
-        "enabled": false,
+        "enabled": true,
         "actionType": "runOsascript",
         "target": "/Users/yanzhang/Coding/ScriptEditor/Title_Engine.scpt",
         "message": "正在执行 Title_Engine.scpt..."
@@ -405,6 +405,15 @@
     {
         "key": "a",
         "modifiers": [
+            "control"
+        ],
+        "actionType": "runOsascript",
+        "target": "/Users/yanzhang/Coding/ScriptEditor/Stock_Chart.scpt",
+        "message": "正在执行 Stock_Chart 脚本..."
+    },
+    {
+        "key": "a",
+        "modifiers": [
             "control",
             "option"
         ],
@@ -425,11 +434,12 @@
     {
         "key": "a",
         "modifiers": [
-            "control"
+            "control",
+            "shift"
         ],
-        "actionType": "runOsascript",
-        "target": "/Users/yanzhang/Coding/ScriptEditor/Stock_Chart.scpt",
-        "message": "正在执行 Stock_Chart 脚本..."
+        "actionType": "runInTerminal",
+        "target": "/bin/bash /Users/yanzhang/Coding/Xcode/ClipLite/build.sh",
+        "message": "正在启动 build.sh 序列..."
     },
     {
         "key": "d",
@@ -533,8 +543,8 @@
             "option"
         ],
         "actionType": "runOsascript",
-        "target": "/Users/yanzhang/Coding/ScriptEditor/News_AutoScroll_Then_Engine.scpt",
-        "message": "正在执行 AutoScroll → News → txt2json → 同步..."
+        "target": "/Users/yanzhang/Coding/ScriptEditor/News_Scroll_Shift_Engine.scpt",
+        "message": "正在执行 Scroll Shift → News → txt2json → 同步..."
     },
     {
         "key": "g",
@@ -543,8 +553,8 @@
             "command"
         ],
         "actionType": "runOsascript",
-        "target": "/Users/yanzhang/Coding/ScriptEditor/News_Scroll_Shift_Engine.scpt",
-        "message": "正在执行 Scroll Shift → News → txt2json → 同步..."
+        "target": "/Users/yanzhang/Coding/ScriptEditor/News_AutoScroll_Then_Engine.scpt",
+        "message": "正在执行 AutoScroll → News → txt2json → 同步..."
     },
     {
         "key": "h",
@@ -885,7 +895,7 @@
         ],
         "actionType": "runOsascript",
         "target": "/Users/yanzhang/Coding/ScriptEditor/Clipboard_count.scpt",
-        "message": "正在执行查询富途(Clipboard)..."
+        "message": "正在执行查询剪贴板(Clipboard)..."
     },
     {
         "key": "v",
@@ -1022,8 +1032,8 @@
             "control"
         ],
         "actionType": "runOsascript",
-        "target": "/Users/yanzhang/Coding/ScriptEditor/News_Batch_Auto_Shift.scpt",
-        "message": "正在执行 News_Batch_Auto_Shift.scpt..."
+        "target": "/Users/yanzhang/Coding/ScriptEditor/News_Batch_Auto.scpt",
+        "message": "正在执行 News_Batch_Auto.scpt..."
     },
     {
         "key": "minus",
@@ -1041,8 +1051,8 @@
             "control"
         ],
         "actionType": "runOsascript",
-        "target": "/Users/yanzhang/Coding/ScriptEditor/Doubao_SRT.scpt",
-        "message": "正在执行 Doubao_SRT.scpt..."
+        "target": "/Users/yanzhang/Coding/ScriptEditor/Doubao_SRT_Auto.scpt",
+        "message": "正在执行 Doubao_SRT_Auto.scpt..."
     },
     {
         "key": "equal",
@@ -1051,8 +1061,8 @@
             "option"
         ],
         "actionType": "runOsascript",
-        "target": "/Users/yanzhang/Coding/ScriptEditor/Doubao_SRT_Auto.scpt",
-        "message": "正在执行 Doubao_SRT_Auto.scpt..."
+        "target": "/Users/yanzhang/Coding/ScriptEditor/Doubao_SRT.scpt",
+        "message": "正在执行 Doubao_SRT.scpt..."
     },
     {
         "key": "backslash",
@@ -1132,6 +1142,15 @@
     {
         "key": "leftBracket",
         "modifiers": [
+            "control"
+        ],
+        "actionType": "runInTerminal",
+        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/python_code/Video/whisper_mlx_auto.py'",
+        "message": "正在执行 whisper_mlx_auto..."
+    },
+    {
+        "key": "leftBracket",
+        "modifiers": [
             "option",
             "command"
         ],
@@ -1150,6 +1169,15 @@
         "message": "正在执行 270_90 脚本..."
     },
     {
+        "key": "leftBracket",
+        "modifiers": [
+            "control"
+        ],
+        "actionType": "runInTerminal",
+        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/python_code/Video/video_srt_sorter.py'",
+        "message": "正在执行 video_srt_sorter..."
+    },
+    {
         "key": "rightBracket",
         "modifiers": [
             "option",
@@ -1158,15 +1186,6 @@
         "actionType": "runOsascript",
         "target": "/Users/yanzhang/Coding/ScriptEditor/Restore90.scpt",
         "message": "正在执行 Restore90 脚本..."
-    },
-    {
-        "key": "rightBracket",
-        "modifiers": [
-            "control"
-        ],
-        "actionType": "runInTerminal",
-        "target": "/Library/Frameworks/Python.framework/Versions/Current/bin/python3 '/Users/yanzhang/Coding/python_code/Video/whisper_mlx_auto.py'",
-        "message": "正在执行 whisper_mlx_auto..."
     },
     {
         "key": "rightBracket",

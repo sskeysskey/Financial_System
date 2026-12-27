@@ -51,7 +51,8 @@
         "DASH",
         "ORLY",
         "ROST",
-        "CVNA"
+        "CVNA",
+        "F"
     ],
     "Consumer_Defensive": [
         "WMT",
@@ -97,7 +98,8 @@
         "OKE",
         "TRGP",
         "LNG",
-        "OXY"
+        "OXY",
+        "FANG"
     ],
     "Financial_Services": [
         "JPM",
@@ -242,7 +244,8 @@
         "SPCX",
         "DAL",
         "HONA",
-        "BE"
+        "BE",
+        "LHX"
     ],
     "Real_Estate": [
         "PLD",
@@ -313,6 +316,7 @@
         "ANT",
         "LITE",
         "KEYS",
+        "UI",
         "COHR"
     ],
     "Utilities": [
@@ -324,6 +328,7 @@
         "AEP",
         "D",
         "SRE",
-        "XEL"
+        "XEL",
+        "VST"
     ]
 }

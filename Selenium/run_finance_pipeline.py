@@ -42,6 +42,8 @@ STAGES = [
     "backup",           # 9. Backup_Syncing
     "sync",             # 10. 同步 LocalServer 到云服务器并重启服务
 ]
+SKIP_STAGES = {"sync"}  # 暂时屏蔽的步骤；要恢复时改成 set() 即可
+# SKIP_STAGES = set()
 PYTHON = sys.executable  # 用当前解释器运行所有 Python 子程序
 
 
@@ -275,6 +277,9 @@ def _main(args):
     print(f"当前进度（{today_str()}）: {state['done'] or '无'}")
 
     for stage in STAGES:
+        if stage in SKIP_STAGES:
+            print(f"🚫 {stage} 已被屏蔽，跳过")
+            continue
         if stage in state["done"]:
             print(f"⏭ {stage} 今天已完成，跳过")
             continue
